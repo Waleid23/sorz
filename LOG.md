@@ -457,3 +457,22 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - "Upcoming in the next 7 days" on the dashboard.
+
+## 2026-12-06: Upcoming in the next 7 days (week 4 of 5)
+
+**Done**
+- "Coming up · next 7 days" card on the dashboard, between the totals and the category chart. Each row shows the name and label, when ("Today", "Tomorrow", "Tue, Dec 8"), and the amount actually charged with its cycle ("$15.49/mo", "$109.99/season"). A free trial's end shows in amber as "Free trial ends Tue, Dec 8". Rows are 60px tall and open the subscription's edit page. Empty state: "Nothing renews in the next 7 days."
+- `upcomingCharges(subs, today, days = 7)` (`src/lib/subscriptions/upcoming.ts`): every charge from today through 7 days out (both included) using `renewalsBetween`, so stale saved dates roll forward. Trials are included (their end date is the first charge); paused and cancelled subs aren't. Same-day charges sort by name, then label.
+- `addDays` in `renewals.ts` and `formatWhen` in `format.ts`.
+- 9 new tests (121 total): window edges (today and exactly 7 days out in, 8 out), stale monthly and yearly dates, a trial's first charge vs. a later renewal, paused/cancelled left out, three-way same-day ordering, month and year ends, a 31st bill landing on Feb 28, and a seasonal plan only in its charge week.
+- Tested with Playwright at 375px, light and dark, as person1 with two temporary rows (a trial ending in 2 days and a cancelled sub due tomorrow): Netflix (Dec 8) and the trial are listed, the cancelled sub and renewals outside the week aren't, the total stays $59.68, tapping Netflix opens its edit page, no console errors. Temporary rows deleted.
+
+**Decisions**
+- Rows show the real charge amount (the price), not a monthly share: this card answers "what am I about to pay", not "what does it cost per month". No "due this week" sum, since every total in the app goes through `toMonthly` / `toYearly`.
+- The window includes today and the day exactly a week out, so something renewing next Tuesday shows on this Tuesday.
+
+**Noticed**
+- In a test script, inserting several rows at once where one row leaves out a column makes supabase-js send null for it instead of the default (`status` failed its not-null check). The app inserts one row at a time, so it isn't affected.
+
+**Next**
+- Calendar view, then the trials section and trial actions.

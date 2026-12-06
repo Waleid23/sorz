@@ -28,3 +28,18 @@ export function formatShortDate(isoDate: string, currentYear?: number): string {
     timeZone: "UTC",
   });
 }
+
+/**
+ * When a charge happens, relative to today: "Today", "Tomorrow", or
+ * "Wed, Dec 9" further out. Formats in UTC, like formatShortDate.
+ */
+export function formatWhen(isoDate: string, daysAway: number): string {
+  if (daysAway === 0) return "Today";
+  if (daysAway === 1) return "Tomorrow";
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}

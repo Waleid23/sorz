@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { cycleSuffix, formatMoney, formatShortDate } from "./format";
+import {
+  cycleSuffix,
+  formatMoney,
+  formatShortDate,
+  formatWhen,
+} from "./format";
 
 describe("formatMoney", () => {
   it("shows dollars and cents", () => {
@@ -35,5 +40,14 @@ describe("formatShortDate", () => {
   it("adds the year only when it isn't the current one", () => {
     expect(formatShortDate("2026-12-08", 2026)).toBe("Dec 8");
     expect(formatShortDate("2027-10-01", 2026)).toBe("Oct 1, 2027");
+  });
+});
+
+describe("formatWhen", () => {
+  it("says Today and Tomorrow, then the weekday and date", () => {
+    expect(formatWhen("2026-12-06", 0)).toBe("Today");
+    expect(formatWhen("2026-12-07", 1)).toBe("Tomorrow");
+    expect(formatWhen("2026-12-09", 3)).toBe("Wed, Dec 9");
+    expect(formatWhen("2027-01-01", 5)).toBe("Fri, Jan 1");
   });
 });

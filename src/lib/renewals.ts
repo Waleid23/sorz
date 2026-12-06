@@ -88,6 +88,17 @@ export function addMonths(date: ISODate, months: number): ISODate {
   return format({ year: y, month: m, day: Math.min(day, daysInMonth(y, m)) });
 }
 
+/** `date` moved by `days` (may be negative). */
+export function addDays(date: ISODate, days: number): ISODate {
+  const { year, month, day } = parse(date);
+  const moved = new Date(Date.UTC(year, month - 1, day + days));
+  return format({
+    year: moved.getUTCFullYear(),
+    month: moved.getUTCMonth() + 1,
+    day: moved.getUTCDate(),
+  });
+}
+
 /** Whole days from `from` to `to` (negative if `to` is earlier). */
 export function daysBetween(from: ISODate, to: ISODate): number {
   const a = parse(from);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatMoney } from "@/lib/format";
+import { cycleSuffix, formatMoney, formatWhen } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
 import { MONTHS } from "@/lib/subscriptions/options";
 import { listSubscriptions } from "@/lib/subscriptions/queries";
@@ -8,8 +8,76 @@ import {
   summarizeSpending,
   type CategorySpending,
 } from "@/lib/subscriptions/spending";
+import {
+  upcomingCharges,
+  type UpcomingCharge,
+} from "@/lib/subscriptions/upcoming";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** What's charged from today through a week out; each row opens the subscription. */
+function UpcomingCard({ charges }: { charges: UpcomingCharge[] }) {
+  return (
+    <section
+      aria-labelledby="upcoming-heading"
+      className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <h2 id="upcoming-heading" className="px-4 pt-4 font-semibold">
+        Coming up{" "}
+        <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+          next 7 days
+        </span>
+      </h2>
+      {charges.length === 0 ? (
+        <p className="px-4 pt-1 pb-4 text-sm text-zinc-500 dark:text-zinc-400">
+          Nothing renews in the next 7 days.
+        </p>
+      ) : (
+        <ul className="mt-1 divide-y divide-zinc-200 pb-1 dark:divide-zinc-800">
+          {charges.map(({ sub, date, daysAway, trialEnds }) => {
+            const when = formatWhen(date, daysAway);
+            return (
+              <li key={`${sub.id}-${date}`}>
+                <Link
+                  href={`/subs/${sub.id}`}
+                  className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 active:bg-zinc-100 dark:hover:bg-zinc-800/50 dark:active:bg-zinc-800"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">
+                      {sub.name}
+                      {sub.label && (
+                        <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                          {sub.label}
+                        </span>
+                      )}
+                    </p>
+                    <p
+                      className={`text-sm ${
+                        trialEnds
+                          ? "font-medium text-amber-700 dark:text-amber-300"
+                          : "text-zinc-500 dark:text-zinc-400"
+                      }`}
+                    >
+                      {trialEnds
+                        ? `Free trial ends ${daysAway <= 1 ? when.toLowerCase() : when}`
+                        : when}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-right font-semibold tabular-nums">
+                    {formatMoney(sub.price, sub.currency)}
+                    <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                      {cycleSuffix(sub.billing_cycle)}
+                    </span>
+                  </p>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 /**
  * Ranked horizontal bars, one per category, largest first, in one hue
@@ -98,6 +166,7 @@ export async function Dashboard() {
   const monthName = MONTHS[Number(today.slice(5, 7)) - 1].label;
   const { paying, trials } = summarizeSpending(subs, today);
   const byCategory = spendingByCategory(subs, today);
+  const upcoming = upcomingCharges(subs, today);
 
   return (
     <>
@@ -129,6 +198,7 @@ export async function Dashboard() {
           </p>
         )}
       </section>
+      <UpcomingCard charges={upcoming} />
       {byCategory.length > 0 && <CategoryChart rows={byCategory} />}
     </>
   );

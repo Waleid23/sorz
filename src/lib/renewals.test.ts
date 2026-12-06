@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   addMonths,
   daysBetween,
   daysInMonth,
@@ -49,6 +50,16 @@ describe("addMonths", () => {
     expect(() => addMonths("2027-02-29", 1)).toThrow(RangeError);
     expect(() => addMonths("2026-13-01", 1)).toThrow(RangeError);
     expect(() => addMonths("Dec 1", 1)).toThrow(RangeError);
+  });
+});
+
+describe("addDays", () => {
+  it("crosses month and year ends, and leap days", () => {
+    expect(addDays("2026-12-06", 7)).toBe("2026-12-13");
+    expect(addDays("2026-12-28", 7)).toBe("2027-01-04");
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+    expect(addDays("2027-02-28", 1)).toBe("2027-03-01");
+    expect(addDays("2027-03-01", -1)).toBe("2027-02-28");
   });
 });
 
