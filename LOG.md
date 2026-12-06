@@ -509,3 +509,22 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Week 5 list: shared plans and splits, reminder settings and the daily reminder email (Resend + Vercel Cron), then polish.
+
+## 2026-12-06: Week 4 of 5 wrap-up
+
+**Done this week**
+- Renewal date math with tests (month-end, leap years, year-end, daylight saving, seasonal); the Subs list shows real next renewals.
+- Home dashboard: monthly and yearly totals, free trials with Keep it / I cancelled it, coming up in the next 7 days, spending by category.
+- Calendar tab: month grid with renewal dots; tap a day to see what renews.
+- Repeatable row-level security test (`npm run test:rls`), written up in both logs after feedback.
+- 132 unit tests.
+
+Week 4 is done: 29 of 37 core tasks (about 78%).
+
+**Before show and tell**
+- Supabase pauses the free project after about a week of no use (it happened Nov 26 → Dec 6). Open the live site the day before to check it still loads data; restore it in the Supabase dashboard if not.
+- person2's Game Pass trial is waiting on a decision; a good live demo of the trials card (the change is permanent).
+
+**Next (week 5)**
+- Create a free Resend account (needed for reminder emails).
+- Shared plans and splits, reminder settings and the daily reminder email (Vercel Cron + Resend), then polish: accessibility, real-phone checks, error handling and a 404 page, README with screenshots.
