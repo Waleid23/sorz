@@ -492,3 +492,20 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Trials section (days left, under-3-days highlighted), then "Convert trial to paid" / "Cancelled before charge".
+
+## 2026-12-06: Free trials section and actions (week 4 of 5)
+
+**Done**
+- "Free trials" card on the dashboard, under the totals, shown when any trial needs a decision. Each trial shows days left ("9 days left", "Ends tomorrow", "Ends today") and its price afterwards ("then $19.99/mo"). Trials ending in under 3 days are highlighted in amber with a warning sign. Trials whose end date passed without a decision show "Ended Nov 28. Did you keep it?" (person2's Game Pass).
+- Two buttons per trial (44px): "Keep it" converts it to paid (`is_trial` false, end date cleared, next billing date kept) so it counts toward spending; "I cancelled it" marks it cancelled before the charge so it never counts. Each has a screen-reader description of what it does. The `resolveTrial` Server Action re-checks the session and id, only updates rows that are still active trials (a double tap is harmless), and calls `refresh()` so the dashboard updates in place.
+- `trialsNeedingAttention(subs, today)` (`src/lib/subscriptions/trials.ts`). 4 new tests (132 total): days left and the under-3-days flag (0, 1, 2 flagged; 3 not), ended trials sorted first, leap-day counting, non-trials and paused/cancelled trials left out.
+- Tested with Playwright at 375px, light and dark: person2 sees Game Pass as ended and asking; with two temporary trials on person1 (ending tomorrow at $10, in 9 days at $7), only the first is highlighted, "Keep it" moves the total from $59.68 to $69.68 (6 subscriptions) and the database shows it converted, then "I cancelled it" removes the second without changing the total, and the card disappears. No console errors. Temporary rows deleted. `npm run test:rls` still passes.
+- That finishes the Week 4 list. Updated CLAUDE.md's status.
+
+**Decisions**
+- Button labels are "Keep it" and "I cancelled it" (the PLAN.md wording, "Convert trial to paid" / "Cancelled before charge", is in their screen-reader descriptions); the longer labels don't fit two buttons side by side at 375px.
+- An ended trial with no decision counts toward spending (it was probably charged), and the card keeps asking until it's settled.
+- A cancelled trial stays marked as a trial, so its history shows it never turned paid.
+
+**Next**
+- Week 5 list: shared plans and splits, reminder settings and the daily reminder email (Resend + Vercel Cron), then polish.

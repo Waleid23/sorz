@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -133,4 +134,46 @@ export async function deleteSubscription(
     return { error: "This subscription no longer exists." };
   }
   redirect("/subs?deleted=1");
+}
+
+export type TrialOutcome = "kept" | "cancelled";
+export type ResolveTrialState = { error?: string };
+
+/**
+ * Settles a free trial. "kept" (converted to paid): it's no longer a trial
+ * and counts toward spending; its next billing date (the trial's end) stays.
+ * "cancelled" (before the charge): marked cancelled, so it never counts.
+ * Refreshes the page in place. Bind both arguments before passing it to a
+ * form: `resolveTrial.bind(null, id, "kept")`.
+ */
+export async function resolveTrial(
+  subscriptionId: string,
+  outcome: TrialOutcome,
+): Promise<ResolveTrialState> {
+  if (!isId(subscriptionId)) return { error: "This trial doesn't exist." };
+  if (outcome !== "kept" && outcome !== "cancelled") {
+    return { error: "Something went wrong. Please try again." };
+  }
+  const { supabase } = await requireUser();
+  const changes =
+    outcome === "kept"
+      ? { is_trial: false, trial_end_date: null }
+      : { status: "cancelled" };
+  // Only touches rows that are still trials, so a double tap is harmless.
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .update(changes)
+    .eq("id", subscriptionId)
+    .eq("is_trial", true)
+    .eq("status", "active")
+    .select("id");
+  if (error) {
+    console.error("resolveTrial failed:", error.code, error.message);
+    return { error: "Couldn't save that. Please try again." };
+  }
+  if (data.length === 0) {
+    return { error: "This trial was already updated." };
+  }
+  refresh();
+  return {};
 }

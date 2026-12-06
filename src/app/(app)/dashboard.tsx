@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { cycleSuffix, formatMoney, formatWhen } from "@/lib/format";
+import {
+  cycleSuffix,
+  formatMoney,
+  formatShortDate,
+  formatWhen,
+} from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
 import { MONTHS } from "@/lib/subscriptions/options";
 import { listSubscriptions } from "@/lib/subscriptions/queries";
@@ -9,11 +14,99 @@ import {
   type CategorySpending,
 } from "@/lib/subscriptions/spending";
 import {
+  trialsNeedingAttention,
+  type TrialStatus,
+} from "@/lib/subscriptions/trials";
+import {
   upcomingCharges,
   type UpcomingCharge,
 } from "@/lib/subscriptions/upcoming";
+import { TrialActions } from "./trial-actions";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function trialStatusText({ daysLeft, ended, sub }: TrialStatus, year: number) {
+  if (ended)
+    return `Ended ${formatShortDate(sub.trial_end_date, year)}. Did you keep it?`;
+  if (daysLeft === 0) return "Ends today";
+  if (daysLeft === 1) return "Ends tomorrow";
+  return `${daysLeft} days left`;
+}
+
+/**
+ * Free trials still waiting on a decision, soonest end first. Trials ending
+ * in under 3 days are highlighted; ended ones ask whether it was kept.
+ */
+function TrialsCard({ trials, year }: { trials: TrialStatus[]; year: number }) {
+  return (
+    <section
+      aria-labelledby="trials-heading"
+      className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <h2 id="trials-heading" className="px-4 pt-4 font-semibold">
+        Free trials{" "}
+        <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+          ({trials.length})
+        </span>
+      </h2>
+      <ul className="mt-1 divide-y divide-zinc-200 dark:divide-zinc-800">
+        {trials.map((t) => {
+          const { sub } = t;
+          const highlight = t.endingSoon || t.ended;
+          return (
+            <li
+              key={sub.id}
+              className={`flex flex-col gap-3 px-4 py-3 ${
+                highlight ? "bg-amber-50 dark:bg-amber-950/30" : ""
+              }`}
+            >
+              <Link
+                href={`/subs/${sub.id}`}
+                className="-mx-1 flex items-center gap-3 rounded-lg px-1 focus-visible:outline-2 focus-visible:outline-indigo-500"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">
+                    {sub.name}
+                    {sub.label && (
+                      <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                        {sub.label}
+                      </span>
+                    )}
+                  </p>
+                  <p
+                    className={`text-sm ${
+                      highlight
+                        ? "font-medium text-amber-800 dark:text-amber-300"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    }`}
+                  >
+                    {highlight && (
+                      <span aria-hidden="true" className="mr-1">
+                        ⚠︎
+                      </span>
+                    )}
+                    {trialStatusText(t, year)}
+                  </p>
+                </div>
+                <p className="shrink-0 text-right text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+                  then{" "}
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                    {formatMoney(sub.price, sub.currency)}
+                  </span>
+                  {cycleSuffix(sub.billing_cycle)}
+                </p>
+              </Link>
+              <TrialActions
+                id={sub.id}
+                name={sub.label ? `${sub.name} (${sub.label})` : sub.name}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 /** What's charged from today through a week out; each row opens the subscription. */
 function UpcomingCard({ charges }: { charges: UpcomingCharge[] }) {
@@ -167,6 +260,7 @@ export async function Dashboard() {
   const { paying, trials } = summarizeSpending(subs, today);
   const byCategory = spendingByCategory(subs, today);
   const upcoming = upcomingCharges(subs, today);
+  const trialList = trialsNeedingAttention(subs, today);
 
   return (
     <>
@@ -198,6 +292,9 @@ export async function Dashboard() {
           </p>
         )}
       </section>
+      {trialList.length > 0 && (
+        <TrialsCard trials={trialList} year={Number(today.slice(0, 4))} />
+      )}
       <UpcomingCard charges={upcoming} />
       {byCategory.length > 0 && <CategoryChart rows={byCategory} />}
     </>
