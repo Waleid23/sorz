@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { cycleSuffix, formatMoney, formatShortDate } from "@/lib/format";
-import { groupByCategory, countsTowardTotals } from "@/lib/subscriptions/group";
+import { todayISO } from "@/lib/renewals";
+import {
+  groupByCategory,
+  countsTowardTotals,
+  type ListedSubscription,
+} from "@/lib/subscriptions/group";
 import type { Category } from "@/lib/subscriptions/options";
 import {
   SUBSCRIPTION_COLUMNS,
@@ -46,7 +51,13 @@ function Badge({
   );
 }
 
-function SubscriptionRow({ sub, year }: { sub: Subscription; year: number }) {
+function SubscriptionRow({
+  sub,
+  year,
+}: {
+  sub: ListedSubscription;
+  year: number;
+}) {
   const inactive = !countsTowardTotals(sub);
   const status = STATUS_BADGE[sub.status];
   return (
@@ -69,7 +80,7 @@ function SubscriptionRow({ sub, year }: { sub: Subscription; year: number }) {
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             {sub.is_trial && sub.trial_end_date
               ? `Trial ends ${formatShortDate(sub.trial_end_date, year)}`
-              : `Renews ${formatShortDate(sub.next_billing_date, year)}`}
+              : `Renews ${formatShortDate(sub.renews_on, year)}`}
           </p>
         </div>
         <p
@@ -125,10 +136,9 @@ export async function SubscriptionList() {
     );
   }
 
-  const now = new Date();
-  const month = now.getUTCMonth() + 1;
-  const year = now.getUTCFullYear();
-  const groups = groupByCategory(data, month);
+  const today = todayISO();
+  const year = Number(today.slice(0, 4));
+  const groups = groupByCategory(data, today);
 
   return (
     <div className="flex flex-col gap-6">

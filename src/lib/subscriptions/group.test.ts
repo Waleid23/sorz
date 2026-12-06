@@ -24,7 +24,7 @@ function sub(overrides: Partial<Subscription>): Subscription {
 
 describe("groupByCategory", () => {
   it("returns no groups for no subscriptions", () => {
-    expect(groupByCategory([], 11)).toEqual([]);
+    expect(groupByCategory([], "2026-11-15")).toEqual([]);
   });
 
   it("uses the fixed category order and skips empty categories", () => {
@@ -34,7 +34,7 @@ describe("groupByCategory", () => {
         sub({ category: "food_delivery" }),
         sub({ category: "streaming" }),
       ],
-      11,
+      "2026-11-15",
     );
     expect(groups.map((g) => g.category)).toEqual([
       "streaming",
@@ -63,7 +63,7 @@ describe("groupByCategory", () => {
           next_billing_date: "2026-12-05",
         }),
       ],
-      11,
+      "2026-11-15",
     );
     expect(groups[0].subscriptions.map((s) => s.label)).toEqual([
       "streamerA",
@@ -85,7 +85,7 @@ describe("groupByCategory", () => {
           season_end_month: 6,
         }),
       ],
-      11,
+      "2026-11-15",
     );
     expect(streaming.monthlyTotal).toBeCloseTo(15.49 + 10, 10);
     expect(sports.monthlyTotal).toBeCloseTo(10, 10); // 90 over a 9-month season
@@ -100,7 +100,7 @@ describe("groupByCategory", () => {
             season_end_month: 6,
           }),
         ],
-        7,
+        "2026-07-15",
       )[0].monthlyTotal,
     ).toBe(0); // off season
   });
@@ -120,7 +120,7 @@ describe("groupByCategory", () => {
         }),
         sub({ name: "Live", price: 5 }),
       ],
-      11,
+      "2026-11-15",
     );
     expect(group.subscriptions.map((s) => s.name)).toEqual([
       "Live",
@@ -128,5 +128,37 @@ describe("groupByCategory", () => {
       "Paused",
     ]);
     expect(group.monthlyTotal).toBe(5);
+  });
+
+  it("works out each sub's real next renewal and sorts by it", () => {
+    const [group] = groupByCategory(
+      [
+        // Saved date is in the past: really renews Dec 8.
+        sub({ name: "Netflix", next_billing_date: "2026-11-08" }),
+        // Saved date still ahead.
+        sub({ name: "Hulu", next_billing_date: "2026-12-03" }),
+        // Billed on the 31st: next is Dec 31.
+        sub({ name: "Max", next_billing_date: "2026-10-31" }),
+      ],
+      "2026-12-01",
+    );
+    expect(group.subscriptions.map((s) => [s.name, s.renews_on])).toEqual([
+      ["Hulu", "2026-12-03"],
+      ["Netflix", "2026-12-08"],
+      ["Max", "2026-12-31"],
+    ]);
+  });
+
+  it("uses the month of `today` for totals", () => {
+    const nba = sub({
+      category: "sports",
+      price: 90,
+      billing_cycle: "seasonal",
+      season_start_month: 10,
+      season_end_month: 6,
+      next_billing_date: "2026-10-01",
+    });
+    expect(groupByCategory([nba], "2026-06-30")[0].monthlyTotal).toBe(10);
+    expect(groupByCategory([nba], "2026-07-01")[0].monthlyTotal).toBe(0);
   });
 });

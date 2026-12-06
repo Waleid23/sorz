@@ -403,3 +403,25 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Week 4 list, starting with renewal date math. When shared plans are built (week 5), extend the RLS test to `shared_plans` and `plan_members`.
+
+## 2026-12-06: Renewal date math (week 4 of 5)
+
+**Done**
+- `src/lib/renewals.ts`: `nextRenewal(sub, today)`, `renewalsBetween(sub, from, to)` (for the calendar and "upcoming" list), `addMonths`, `daysBetween`, `daysInMonth`, `isLeapYear`, and `todayISO()`.
+- Dates stay "YYYY-MM-DD" strings handled as year/month/day numbers, so time zones and daylight saving can't shift them.
+- Every renewal is counted from the saved `next_billing_date`, not chained from the last one, so a bill on the 31st goes Jan 31 → Feb 28 → Mar 31 (no drift to the 28th). Short months clamp to their last day; Feb 29 only in leap years.
+- 21 new tests (102 total): month-end, leap years (including the 2100/2000 century rules), year-end, daylight-saving weeks, "due today" counts, nothing before the saved date, seasonal never renewing off-season, and Los Angeles vs UTC "today". Breaking the month-end clamp fails 6 tests; making "due today" not count fails 4.
+- The Subs list now shows each sub's real next renewal and sorts by it (`groupByCategory` takes `today`; its monthly totals use the same day's month instead of the UTC month). Checked against person1's real data: Crunchyroll (saved Dec 5) shows Jan 5, DashPass (Nov 28) shows Dec 28, Hulu (Nov 30) shows Dec 30. No console errors or server warnings.
+
+**Decisions**
+- Seasonal plans are charged once per season, so they renew yearly on their billing date; "skip off-season months" is covered by never stepping in months.
+- Next renewals are worked out on every read; the saved date is never rewritten, so nothing needs a background job to stay correct.
+- "Today" uses America/Los_Angeles (`APP_TIME_ZONE`) until users can set a time zone; on UTC the evening in Seattle would already be tomorrow.
+- Trials whose end date has passed still show "Trial ends <date>"; the trials section and "Convert to paid" / "Cancelled before charge" will handle them.
+
+**Problem: Supabase paused the project**
+- After 10 days with no activity (Nov 26 → Dec 6), the free-tier project was paused and its address stopped resolving, so the live site couldn't log in or load data. Restored by hand in the Supabase dashboard; data and test users were intact (`npm run test:rls` passed).
+- The week 5 daily cron will keep it active. Until then it can pause again after about a week of no use, so check before demos.
+
+**Next**
+- Dashboard: monthly and yearly totals, then spending by category and "upcoming in the next 7 days".
