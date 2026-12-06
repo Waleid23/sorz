@@ -24,3 +24,21 @@ export async function getSubscription(
   }
   return data;
 }
+
+/**
+ * All of the signed-in user's subscriptions (RLS returns only theirs), or
+ * `"error"` if the query failed. Reads the session: render callers inside
+ * <Suspense>.
+ */
+export async function listSubscriptions(): Promise<Subscription[] | "error"> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select(SUBSCRIPTION_COLUMNS)
+    .returns<Subscription[]>();
+  if (error) {
+    console.error("listSubscriptions failed:", error.code, error.message);
+    return "error";
+  }
+  return data;
+}

@@ -3,15 +3,12 @@ import { cycleSuffix, formatMoney, formatShortDate } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
 import {
   groupByCategory,
-  countsTowardTotals,
   type ListedSubscription,
 } from "@/lib/subscriptions/group";
+import { isActive } from "@/lib/subscriptions/spending";
 import type { Category } from "@/lib/subscriptions/options";
-import {
-  SUBSCRIPTION_COLUMNS,
-  type Subscription,
-} from "@/lib/subscriptions/types";
-import { createClient } from "@/lib/supabase/server";
+import type { Subscription } from "@/lib/subscriptions/types";
+import { listSubscriptions } from "@/lib/subscriptions/queries";
 
 /** Tinted circle behind each category icon. Full class names so Tailwind keeps them. */
 const CATEGORY_TINT: Record<Category, string> = {
@@ -58,7 +55,7 @@ function SubscriptionRow({
   sub: ListedSubscription;
   year: number;
 }) {
-  const inactive = !countsTowardTotals(sub);
+  const inactive = !isActive(sub);
   const status = STATUS_BADGE[sub.status];
   return (
     <li>
@@ -110,14 +107,9 @@ function SubscriptionRow({
 
 /** The signed-in user's subscriptions, grouped by category. Reads the session: render inside <Suspense>. */
 export async function SubscriptionList() {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("subscriptions")
-    .select(SUBSCRIPTION_COLUMNS)
-    .returns<Subscription[]>();
+  const data = await listSubscriptions();
 
-  if (error) {
-    console.error("SubscriptionList query failed:", error.code, error.message);
+  if (data === "error") {
     return (
       <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
         Couldn&apos;t load your subscriptions. Refresh the page to try again.

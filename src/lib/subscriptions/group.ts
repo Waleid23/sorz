@@ -1,6 +1,7 @@
 import { toMonthly } from "@/lib/costs";
 import { nextRenewal, type ISODate } from "@/lib/renewals";
 import { CATEGORIES, type Category } from "./options";
+import { countsTowardTotals, isActive } from "./spending";
 import type { Subscription } from "./types";
 
 /** A subscription with its real next renewal worked out (the saved date may be in the past). */
@@ -11,13 +12,9 @@ export type CategoryGroup = {
   label: string;
   icon: string;
   subscriptions: ListedSubscription[];
-  /** What the active subscriptions in this group cost this month. */
+  /** What this group costs this month (active, not counting free trials). */
   monthlyTotal: number;
 };
-
-/** Only active subscriptions count toward spending. */
-export const countsTowardTotals = (sub: Subscription) =>
-  sub.status === "active";
 
 /**
  * Groups subscriptions by category, in the fixed CATEGORIES order, skipping
@@ -36,13 +33,13 @@ export function groupByCategory(
       .filter((s) => s.category === value)
       .sort(
         (a, b) =>
-          Number(countsTowardTotals(b)) - Number(countsTowardTotals(a)) ||
+          Number(isActive(b)) - Number(isActive(a)) ||
           a.renews_on.localeCompare(b.renews_on) ||
           a.name.localeCompare(b.name) ||
           (a.label ?? "").localeCompare(b.label ?? ""),
       );
     const monthlyTotal = subscriptions
-      .filter(countsTowardTotals)
+      .filter((s) => countsTowardTotals(s, today))
       .reduce((total, s) => total + toMonthly(s, month), 0);
     return { category: value, label, icon, subscriptions, monthlyTotal };
   }).filter((g) => g.subscriptions.length > 0);

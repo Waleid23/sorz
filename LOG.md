@@ -425,3 +425,20 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Dashboard: monthly and yearly totals, then spending by category and "upcoming in the next 7 days".
+
+## 2026-12-06: Dashboard totals (week 4 of 5)
+
+**Done**
+- Home tab: a "Spending in December" card with the monthly total, the yearly total, and how many subscriptions count. If any free trials are running it adds "+$19.99/mo once your free trial ends" (or "once your 2 free trials end"). Empty state with an "Add your first subscription" button, a loading skeleton, and an error message.
+- `src/lib/subscriptions/spending.ts`: `isActive`, `inTrial(sub, today)`, `countsTowardTotals(sub, today)`, and `summarizeSpending(subs, today)`, all through `toMonthly` / `toYearly`. The monthly figure uses today's month, so seasonal plans count only in season.
+- The Subs list's category subtotals follow the same rule now (free trials left out until charged), so they add up to the dashboard figure. Paused and cancelled subs are still dimmed and sorted last.
+- `listSubscriptions()` in `queries.ts` is shared by the dashboard and the Subs list.
+- 6 new tests (108 total): trials count from their end date (the first charge) on, an ended-but-not-cancelled trial counts, paused and cancelled never count, three Twitch subs all count, seasonal in and out of season, and the group subtotal with a trial.
+- Tested with Playwright at 375px (light and dark) as person1 against totals worked out separately in the test: $59.68 this month ($15.49 + $9.99 + $11.99 + $9.99 + $109.99 ÷ 9), $679.51 a year, 5 subscriptions. The Subs subtotals ($37.47 + $9.99 + $12.22) add up to the same. A temporary 9-day trial showed "+$19.99/mo once your free trial ends" without changing the total; deleted afterwards. No console errors or server warnings. The empty state wasn't checked in the browser (no empty test account with a known password).
+
+**Decisions**
+- Free trials don't count toward totals until they're charged (decided with the user); what they'd add is shown on its own line.
+- A trial counts as paid from its end date on, because that's the day it's first charged, unless it's marked cancelled.
+
+**Next**
+- Spending by category chart, then "Upcoming in the next 7 days".

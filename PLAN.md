@@ -107,7 +107,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Form validation (zod) and empty and loading states
 
 ### Week 4: Dashboard, calendar, and trials
-- [ ] Dashboard: total per month and per year (normalized)
+- [x] Dashboard: total per month and per year (normalized)
 - [ ] Spending by category (simple bar or donut chart)
 - [ ] "Upcoming in the next 7 days" list
 - [ ] Calendar view: month grid with dots on renewal days; tap a day to see what renews

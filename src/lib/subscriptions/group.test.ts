@@ -161,4 +161,25 @@ describe("groupByCategory", () => {
     expect(groupByCategory([nba], "2026-06-30")[0].monthlyTotal).toBe(10);
     expect(groupByCategory([nba], "2026-07-01")[0].monthlyTotal).toBe(0);
   });
+
+  it("leaves free trials out of the subtotal until they're charged", () => {
+    const [group] = groupByCategory(
+      [
+        sub({ price: 10 }),
+        sub({
+          name: "Trial",
+          price: 20,
+          is_trial: true,
+          trial_end_date: "2026-12-20",
+          next_billing_date: "2026-12-20",
+        }),
+      ],
+      "2026-12-06",
+    );
+    expect(group.subscriptions).toHaveLength(2);
+    expect(group.monthlyTotal).toBe(10);
+    expect(
+      groupByCategory(group.subscriptions, "2026-12-20")[0].monthlyTotal,
+    ).toBe(30);
+  });
 });
