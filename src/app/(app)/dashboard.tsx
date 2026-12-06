@@ -3,9 +3,65 @@ import { formatMoney } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
 import { MONTHS } from "@/lib/subscriptions/options";
 import { listSubscriptions } from "@/lib/subscriptions/queries";
-import { summarizeSpending } from "@/lib/subscriptions/spending";
+import {
+  spendingByCategory,
+  summarizeSpending,
+  type CategorySpending,
+} from "@/lib/subscriptions/spending";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/**
+ * Ranked horizontal bars, one per category, largest first, in one hue
+ * (category is nominal, so color doesn't re-encode it). Each row prints its
+ * amount and share, so the list doubles as the table view and nothing needs
+ * a hover to read. Bars are scaled to the largest category.
+ */
+function CategoryChart({ rows }: { rows: CategorySpending[] }) {
+  const max = rows[0].monthly;
+  return (
+    <section
+      aria-labelledby="by-category-heading"
+      className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900"
+    >
+      <h2 id="by-category-heading" className="font-semibold">
+        By category{" "}
+        <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+          this month
+        </span>
+      </h2>
+      <ul className="mt-3 flex flex-col gap-3">
+        {rows.map((row) => (
+          <li key={row.category}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="flex items-center gap-2 font-medium">
+                <span aria-hidden="true">{row.icon}</span>
+                {row.label}
+              </span>
+              <span className="tabular-nums">
+                <span className="font-semibold">
+                  {formatMoney(row.monthly)}
+                </span>{" "}
+                <span className="text-zinc-500 dark:text-zinc-400">
+                  {Math.round(row.share * 100)}%
+                </span>
+              </span>
+            </div>
+            <div
+              aria-hidden="true"
+              className="mt-1.5 h-2 rounded-r bg-zinc-100 dark:bg-zinc-800"
+            >
+              <div
+                className="h-2 rounded-r bg-indigo-600 dark:bg-indigo-400"
+                style={{ width: `${Math.max((row.monthly / max) * 100, 2)}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** The Home tab's spending overview. Reads the session and database: render inside <Suspense>. */
 export async function Dashboard() {
@@ -41,33 +97,40 @@ export async function Dashboard() {
   const today = todayISO();
   const monthName = MONTHS[Number(today.slice(5, 7)) - 1].label;
   const { paying, trials } = summarizeSpending(subs, today);
+  const byCategory = spendingByCategory(subs, today);
 
   return (
-    <section
-      aria-labelledby="spending-heading"
-      className="rounded-2xl bg-indigo-600 p-5 text-white shadow-sm dark:bg-indigo-700"
-    >
-      <h2 id="spending-heading" className="text-sm font-medium text-indigo-100">
-        Spending in {monthName}
-      </h2>
-      <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
-        {formatMoney(paying.monthly)}
-      </p>
-      <p className="mt-1 text-sm text-indigo-100">
-        <span className="font-semibold text-white tabular-nums">
-          {formatMoney(paying.yearly)}
-        </span>{" "}
-        a year · {plural(paying.count, "subscription")}
-      </p>
-      {trials.count > 0 && (
-        <p className="mt-4 rounded-xl bg-white/15 px-3 py-2 text-sm">
-          +{formatMoney(trials.monthly)}/mo once your{" "}
-          {trials.count === 1
-            ? "free trial ends"
-            : `${trials.count} free trials end`}
+    <>
+      <section
+        aria-labelledby="spending-heading"
+        className="rounded-2xl bg-indigo-600 p-5 text-white shadow-sm dark:bg-indigo-700"
+      >
+        <h2
+          id="spending-heading"
+          className="text-sm font-medium text-indigo-100"
+        >
+          Spending in {monthName}
+        </h2>
+        <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
+          {formatMoney(paying.monthly)}
         </p>
-      )}
-    </section>
+        <p className="mt-1 text-sm text-indigo-100">
+          <span className="font-semibold text-white tabular-nums">
+            {formatMoney(paying.yearly)}
+          </span>{" "}
+          a year · {plural(paying.count, "subscription")}
+        </p>
+        {trials.count > 0 && (
+          <p className="mt-4 rounded-xl bg-white/15 px-3 py-2 text-sm">
+            +{formatMoney(trials.monthly)}/mo once your{" "}
+            {trials.count === 1
+              ? "free trial ends"
+              : `${trials.count} free trials end`}
+          </p>
+        )}
+      </section>
+      {byCategory.length > 0 && <CategoryChart rows={byCategory} />}
+    </>
   );
 }
 

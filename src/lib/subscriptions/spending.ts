@@ -1,5 +1,6 @@
 import { toMonthly, toYearly } from "@/lib/costs";
 import type { ISODate } from "@/lib/renewals";
+import { CATEGORIES, type Category } from "./options";
 import type { Subscription } from "./types";
 
 type Countable = Pick<Subscription, "status" | "is_trial" | "trial_end_date">;
@@ -58,4 +59,40 @@ export function summarizeSpending(
       month,
     ),
   };
+}
+
+export type CategorySpending = {
+  category: Category;
+  label: string;
+  icon: string;
+  /** What this category costs in `today`'s month. */
+  monthly: number;
+  /** Share of the month's total, 0-1. */
+  share: number;
+};
+
+/**
+ * This month's spending per category, largest first (ties keep the fixed
+ * category order). Same rules as the totals: active subs only, free trials
+ * left out until charged, seasonal plans only in season. Categories that
+ * cost nothing this month are left out.
+ */
+export function spendingByCategory(
+  subs: Subscription[],
+  today: ISODate,
+): CategorySpending[] {
+  const month = Number(today.slice(5, 7));
+  const counted = subs.filter((s) => countsTowardTotals(s, today));
+  const rows = CATEGORIES.map(({ value, label, icon }) => ({
+    category: value,
+    label,
+    icon,
+    monthly: counted
+      .filter((s) => s.category === value)
+      .reduce((sum, s) => sum + toMonthly(s, month), 0),
+  })).filter((row) => row.monthly > 0);
+  const total = rows.reduce((sum, row) => sum + row.monthly, 0);
+  return rows
+    .map((row) => ({ ...row, share: row.monthly / total }))
+    .sort((a, b) => b.monthly - a.monthly);
 }

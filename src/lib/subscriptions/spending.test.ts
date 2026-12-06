@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { countsTowardTotals, inTrial, summarizeSpending } from "./spending";
+import {
+  countsTowardTotals,
+  inTrial,
+  spendingByCategory,
+  summarizeSpending,
+} from "./spending";
 import type { Subscription } from "./types";
 
 let nextId = 0;
@@ -101,5 +106,65 @@ describe("summarizeSpending", () => {
     expect(december.monthly).toBeCloseTo(109.99 / 9, 10);
     expect(december.yearly).toBeCloseTo(109.99, 10);
     expect(summarizeSpending([nba], "2027-08-01").paying.monthly).toBe(0);
+  });
+});
+
+describe("spendingByCategory", () => {
+  it("totals each category for the month, largest first, with shares", () => {
+    const rows = spendingByCategory(
+      [
+        sub({ category: "streaming", price: 15.49 }),
+        sub({ category: "streaming", price: 9.99 }),
+        sub({ category: "food_delivery", price: 9.99 }),
+        sub({ category: "shopping", price: 120, billing_cycle: "yearly" }),
+      ],
+      TODAY,
+    );
+    expect(rows.map((r) => r.category)).toEqual([
+      "streaming",
+      "shopping",
+      "food_delivery",
+    ]);
+    expect(rows[0]).toMatchObject({ label: "Streaming", icon: "📺" });
+    expect(rows[0].monthly).toBeCloseTo(25.48, 10);
+    expect(rows[1].monthly).toBe(10);
+    const total = 25.48 + 10 + 9.99;
+    expect(rows[0].share).toBeCloseTo(25.48 / total, 10);
+    expect(rows.reduce((sum, r) => sum + r.share, 0)).toBeCloseTo(1, 10);
+  });
+
+  it("follows the totals rules: no trials, paused, cancelled or off-season", () => {
+    const rows = spendingByCategory(
+      [
+        sub({ category: "music", price: 11.99 }),
+        trial("2026-12-08", { category: "gaming" }),
+        sub({ category: "cloud_storage", status: "paused" }),
+        sub({ category: "shopping", status: "cancelled" }),
+        sub({
+          category: "sports",
+          price: 90,
+          billing_cycle: "seasonal",
+          season_start_month: 10,
+          season_end_month: 6,
+        }),
+      ],
+      "2027-08-01", // NBA off-season; the trial ended Dec 8, so it counts now
+    );
+    expect(rows.map((r) => r.category)).toEqual(["gaming", "music"]);
+  });
+
+  it("is empty with nothing to count", () => {
+    expect(spendingByCategory([], TODAY)).toEqual([]);
+    expect(spendingByCategory([sub({ status: "cancelled" })], TODAY)).toEqual(
+      [],
+    );
+  });
+
+  it("keeps the fixed category order for ties", () => {
+    const rows = spendingByCategory(
+      [sub({ category: "music" }), sub({ category: "gaming" })],
+      TODAY,
+    );
+    expect(rows.map((r) => r.category)).toEqual(["gaming", "music"]);
   });
 });

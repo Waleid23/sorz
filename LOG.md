@@ -442,3 +442,18 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Spending by category chart, then "Upcoming in the next 7 days".
+
+## 2026-12-06: Spending by category (week 4 of 5)
+
+**Done**
+- "By category · this month" card under the dashboard totals: ranked horizontal bars, largest first, one per category that costs something this month. Each row prints the category, amount and share (e.g. "Streaming $37.47 63%"), so it reads as a list too and needs no hover; bars are scaled to the largest category.
+- `spendingByCategory(subs, today)` in `spending.ts`, through `toMonthly` with the same rules as the totals (no free trials until charged, no paused/cancelled, seasonal only in season). Ties keep the fixed category order. 4 new tests (112 total).
+- Tested with Playwright at 375px, light and dark, as person1 (Streaming $37.47, Sports $12.22, Food Delivery $9.99 = $59.68) and person2 (5 categories = $64.52): largest first, amounts add up to the dashboard total, shares to ~100%, bar lengths proportional, no sideways scroll, no console errors.
+
+**Decisions**
+- Ranked bars in one color instead of a donut or a color per category (following the dataviz guidance): categories aren't an order, so a color each would only repeat the labels, and bars on one baseline are easier to compare. The emoji and name carry identity.
+- Bar colors indigo-600 (light) and indigo-400 (dark), validated with the dataviz palette checker against the card surfaces (white, zinc-900): both pass the lightness, chroma and 3:1 contrast checks.
+- person2's Game Pass trial ended on Nov 28 without being cancelled, so it now counts as paid and leads Gaming.
+
+**Next**
+- "Upcoming in the next 7 days" on the dashboard.
