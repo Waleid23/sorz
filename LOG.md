@@ -476,3 +476,19 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Next**
 - Calendar view, then the trials section and trial actions.
+
+## 2026-12-06: Calendar view (week 4 of 5)
+
+**Done**
+- Calendar tab: a Sunday-first month grid with up to three dots per renewal day (amber for a free trial ending, then "+"), previous/next month arrows (44px), the month's renewal count, and "Back to today" when viewing another month. Past days are dimmed; today has a ring. Tapping a day lists what renews (name, label, "Renews" or "Free trial ends", amount); rows open the subscription. Today is selected to start; other months start on their first renewal day.
+- Months are links (`/calendar?month=2027-01`), so the back button and sharing a month work; a bad `?month=` falls back to this month. The grid and day selection are a client component, so tapping days is instant; the charges are worked out on the server.
+- `src/lib/calendar.ts`: `monthGrid`, `firstDay`, `lastDay`, `monthOf`, `monthParam`, `parseMonthParam`, `shiftMonth`. `chargesBetween(subs, from, to)` in `upcoming.ts` is now shared by the calendar and the "coming up" card.
+- 7 new tests (128 total): months needing 4, 5 and 6 weeks, leap Februaries, year-end month shifts, and invalid `?month=` values.
+- Tested with Playwright at 375px, light and dark, as person1: December shows Crunchyroll (Dec 5), Netflix (Dec 8), DashPass (Dec 28) and Hulu (Dec 30); January shows the same four rolled forward; NBA League Pass appears on Oct 1, 2027 and not in August; November shows nothing before the Nov 26 saved dates; day cells are 45×48px with no sideways scroll; tapping a row opens Netflix. No console errors or server warnings.
+
+**Decisions**
+- Nothing is shown before a subscription's saved date, since earlier charges aren't known (so November only shows Nov 28 and Nov 30).
+- No money totals on the calendar; it shows when things renew and how many, while spending totals stay on the dashboard.
+
+**Next**
+- Trials section (days left, under-3-days highlighted), then "Convert trial to paid" / "Cancelled before charge".

@@ -110,7 +110,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Dashboard: total per month and per year (normalized)
 - [x] Spending by category (simple bar or donut chart)
 - [x] "Upcoming in the next 7 days" list
-- [ ] Calendar view: month grid with dots on renewal days; tap a day to see what renews
+- [x] Calendar view: month grid with dots on renewal days; tap a day to see what renews
 - [x] Calculate next renewal dates (move past dates forward by cycle; skip off-season months)
 - [ ] Trials section: days left, with trials ending in under 3 days highlighted
 - [ ] "Convert trial to paid" and "Cancelled before charge" actions
