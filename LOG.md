@@ -622,3 +622,12 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Next**
 - The user checks the live app on a real phone; then the polish item is done and the MVP is finished.
+
+## 2026-12-08: Confirmation link message fix
+
+**Problem (found by the user signing up with a real email):** tapping the confirmation link showed "That confirmation link didn't work", but logging in with the same account then worked. Supabase had confirmed the email; only the automatic login after it failed. That step swaps a one-time code for a session, and only works in the browser that signed up (it keeps the other half of the code in a cookie), so opening the link from a mail app or another browser fails it.
+
+**Fix**
+- `/auth/confirm`: if the link has a code but the swap fails, the email is already confirmed (Supabase only sends a code after confirming), so the login page now says "Your email is confirmed. Log in to get started." The "didn't work" message is kept for links Supabase couldn't confirm (expired or already used).
+- `/auth/confirm` also accepts Supabase's other link format (`token_hash` + `type`), which logs in from any browser, in case the email template is switched to it later.
+- Tested the three outcomes in the browser (code from another browser, expired link, bad token).
