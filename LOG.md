@@ -560,3 +560,19 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Next**
 - Polish (accessibility, real-phone check), error handling and a 404 page, README with screenshots, final deploy.
+
+## 2026-12-08: New Home design, no more emojis
+
+**Done**
+- Made three Home layout drafts (clean cards, dark header + timeline, tiles) to compare; picked C, "Tiles".
+- Home now follows it: no top bar, a "Your subscriptions" heading with a + button, the month's total in a purple tile (with the Your share / Full price switch), Per year and Owed to you tiles, "Renewing soon" as a grid of tiles (each subscription's next charge, soonest first; anything in the next 7 days is outlined, so the old "Coming up" list is folded in), "Who owes you" with Mark paid buttons right on Home, then free trials (when there are any) and the category chart. Grey background with white tiles, in light and dark.
+- Emojis are gone: each subscription shows a letter badge colored by category (N for Netflix), category headings and the chart use line icons in the same style as the bottom tabs, and the quick-add chips are plain names. New components: `ServiceBadge` and `CategoryIcon` in `src/components/`.
+- Subs list rows got the letter badges; the billing cycle moved under the price so long names fit at 375px.
+- Settings: removed the "Reminder settings will show here" box (reminder emails were cut).
+- `nextCharges` in `upcoming.ts` (one charge per subscription, soonest first), with tests; 182 unit tests in total.
+- Checked with Playwright at 375px, light and dark: totals, the toggle, tiles in the right order, Mark paid from Home updating the owed tile. No console errors.
+
+**Decisions**
+- Letter badges instead of real logos: logos are other companies' trademarks, and badges work for any service name.
+- Kept the category chart and the free-trial card on Home even though draft C didn't show them, since they're Week 4 features.
+- The Home button says "Mark paid" rather than the draft's "Paid", so it doesn't read like a status.

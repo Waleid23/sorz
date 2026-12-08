@@ -22,10 +22,6 @@ import {
 import { PRESETS, type Preset } from "@/lib/subscriptions/presets";
 import type { SubscriptionField } from "@/lib/subscriptions/schema";
 
-const CATEGORY_ICON = Object.fromEntries(
-  CATEGORIES.map((c) => [c.value, c.icon]),
-);
-
 /** A sideways-scrolling row of common services; tapping one fills in the form. */
 function PresetPicker({
   chosen,
@@ -52,7 +48,6 @@ function PresetPicker({
             onClick={() => onPick(preset)}
             className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-zinc-300 px-4 text-sm font-medium whitespace-nowrap hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700 dark:border-zinc-700 dark:hover:bg-zinc-900 dark:aria-pressed:border-indigo-400 dark:aria-pressed:bg-indigo-950/50 dark:aria-pressed:text-indigo-300"
           >
-            <span aria-hidden="true">{CATEGORY_ICON[preset.category]}</span>
             {preset.name}
           </button>
         ))}

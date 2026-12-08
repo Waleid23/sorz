@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CategoryIcon } from "@/components/category-icon";
+import { CATEGORY_COLORS, ServiceBadge } from "@/components/service-badge";
 import { cycleSuffix, formatMoney, formatShortDate } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
 import { listSharedPlans } from "@/lib/shared/queries";
@@ -8,21 +10,8 @@ import {
   type ListedSubscription,
 } from "@/lib/subscriptions/group";
 import { isActive } from "@/lib/subscriptions/spending";
-import type { Category } from "@/lib/subscriptions/options";
 import type { Subscription } from "@/lib/subscriptions/types";
 import { listSubscriptions } from "@/lib/subscriptions/queries";
-
-/** Tinted circle behind each category icon. Full class names so Tailwind keeps them. */
-const CATEGORY_TINT: Record<Category, string> = {
-  streaming: "bg-rose-100 dark:bg-rose-950",
-  gaming: "bg-emerald-100 dark:bg-emerald-950",
-  food_delivery: "bg-orange-100 dark:bg-orange-950",
-  shopping: "bg-amber-100 dark:bg-amber-950",
-  cloud_storage: "bg-sky-100 dark:bg-sky-950",
-  music: "bg-fuchsia-100 dark:bg-fuchsia-950",
-  sports: "bg-lime-100 dark:bg-lime-950",
-  other: "bg-zinc-200 dark:bg-zinc-800",
-};
 
 const STATUS_BADGE: Record<Subscription["status"], string | null> = {
   active: null,
@@ -73,6 +62,9 @@ function SubscriptionRow({
         href={`/subs/${sub.id}`}
         className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 active:bg-zinc-100 dark:hover:bg-zinc-800/50 dark:active:bg-zinc-800"
       >
+        <span className={inactive ? "opacity-60" : ""}>
+          <ServiceBadge name={sub.name} category={sub.category} size="sm" />
+        </span>
         <div className={`min-w-0 flex-1 ${inactive ? "opacity-60" : ""}`}>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
             <span className="truncate">{sub.name}</span>
@@ -95,14 +87,12 @@ function SubscriptionRow({
           className={`shrink-0 text-right font-semibold tabular-nums ${inactive ? "opacity-60" : ""}`}
         >
           {formatMoney(fullPrice, sub.currency)}
-          <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
-            {cycleSuffix(sub.billing_cycle)}
+          {/* The cycle goes underneath so long names keep their room. */}
+          <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
+            {shared
+              ? `you pay ${formatMoney(sub.price, sub.currency)}${cycleSuffix(sub.billing_cycle)}`
+              : cycleSuffix(sub.billing_cycle)}
           </span>
-          {shared && (
-            <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
-              you pay {formatMoney(sub.price, sub.currency)}
-            </span>
-          )}
         </p>
         <svg
           viewBox="0 0 24 24"
@@ -161,9 +151,9 @@ export async function SubscriptionList() {
           <div className="mb-2 flex items-center gap-2 px-1">
             <span
               aria-hidden="true"
-              className={`flex size-8 items-center justify-center rounded-full text-base ${CATEGORY_TINT[group.category]}`}
+              className={`flex size-8 items-center justify-center rounded-full ${CATEGORY_COLORS[group.category]}`}
             >
-              {group.icon}
+              <CategoryIcon category={group.category} className="size-4" />
             </span>
             <h2 id={`cat-${group.category}`} className="flex-1 font-semibold">
               {group.label}{" "}

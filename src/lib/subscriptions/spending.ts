@@ -64,7 +64,6 @@ export function summarizeSpending(
 export type CategorySpending = {
   category: Category;
   label: string;
-  icon: string;
   /** What this category costs in `today`'s month. */
   monthly: number;
   /** Share of the month's total, 0-1. */
@@ -83,10 +82,9 @@ export function spendingByCategory(
 ): CategorySpending[] {
   const month = Number(today.slice(5, 7));
   const counted = subs.filter((s) => countsTowardTotals(s, today));
-  const rows = CATEGORIES.map(({ value, label, icon }) => ({
+  const rows = CATEGORIES.map(({ value, label }) => ({
     category: value,
     label,
-    icon,
     monthly: counted
       .filter((s) => s.category === value)
       .reduce((sum, s) => sum + toMonthly(s, month), 0),

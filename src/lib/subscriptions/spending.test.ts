@@ -125,7 +125,7 @@ describe("spendingByCategory", () => {
       "shopping",
       "food_delivery",
     ]);
-    expect(rows[0]).toMatchObject({ label: "Streaming", icon: "📺" });
+    expect(rows[0]).toMatchObject({ label: "Streaming" });
     expect(rows[0].monthly).toBeCloseTo(25.48, 10);
     expect(rows[1].monthly).toBe(10);
     const total = 25.48 + 10 + 9.99;

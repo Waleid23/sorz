@@ -10,7 +10,6 @@ export type ListedSubscription = Subscription & { renews_on: ISODate };
 export type CategoryGroup = {
   category: Category;
   label: string;
-  icon: string;
   subscriptions: ListedSubscription[];
   /** What this group costs this month (active, not counting free trials). */
   monthlyTotal: number;
@@ -28,7 +27,7 @@ export function groupByCategory(
 ): CategoryGroup[] {
   const month = Number(today.slice(5, 7));
   const listed = subs.map((s) => ({ ...s, renews_on: nextRenewal(s, today) }));
-  return CATEGORIES.map(({ value, label, icon }) => {
+  return CATEGORIES.map(({ value, label }) => {
     const subscriptions = listed
       .filter((s) => s.category === value)
       .sort(
@@ -41,6 +40,6 @@ export function groupByCategory(
     const monthlyTotal = subscriptions
       .filter((s) => countsTowardTotals(s, today))
       .reduce((total, s) => total + toMonthly(s, month), 0);
-    return { category: value, label, icon, subscriptions, monthlyTotal };
+    return { category: value, label, subscriptions, monthlyTotal };
   }).filter((g) => g.subscriptions.length > 0);
 }

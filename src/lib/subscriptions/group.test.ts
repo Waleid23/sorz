@@ -41,7 +41,7 @@ describe("groupByCategory", () => {
       "food_delivery",
       "sports",
     ]);
-    expect(groups[0]).toMatchObject({ label: "Streaming", icon: "📺" });
+    expect(groups[0]).toMatchObject({ label: "Streaming" });
   });
 
   it("keeps several subs of the same service, ordered by renewal then label", () => {

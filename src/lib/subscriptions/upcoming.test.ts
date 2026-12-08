@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Subscription } from "./types";
-import { upcomingCharges } from "./upcoming";
+import { nextCharges, upcomingCharges } from "./upcoming";
 
 let nextId = 0;
 function sub(overrides: Partial<Subscription>): Subscription {
@@ -144,6 +144,82 @@ describe("upcomingCharges", () => {
     expect(summary([nba])).toEqual([]);
     expect(summary([nba], "2027-09-28")).toEqual([
       ["NBA League Pass", "2027-10-01", 3, false],
+    ]);
+  });
+});
+
+describe("nextCharges", () => {
+  it("gives each subscription's next charge once, soonest first", () => {
+    const result = nextCharges(
+      [
+        sub({ name: "Hulu", next_billing_date: "2026-12-20" }),
+        sub({ name: "Netflix", next_billing_date: "2026-12-07" }),
+        sub({
+          name: "Prime",
+          billing_cycle: "yearly",
+          next_billing_date: "2027-04-02",
+        }),
+      ],
+      TODAY,
+      4,
+    );
+    expect(result.map((c) => [c.sub.name, c.date, c.daysAway])).toEqual([
+      ["Netflix", "2026-12-07", 1],
+      ["Hulu", "2026-12-20", 14],
+      ["Prime", "2027-04-02", 117],
+    ]);
+  });
+
+  it("stops at the count", () => {
+    const subs = ["A", "B", "C", "D", "E"].map((name, i) =>
+      sub({ name, next_billing_date: `2026-12-1${i}` }),
+    );
+    expect(nextCharges(subs, TODAY, 4).map((c) => c.sub.name)).toEqual([
+      "A",
+      "B",
+      "C",
+      "D",
+    ]);
+  });
+
+  it("rolls an old billing date forward and flags a trial's end", () => {
+    const result = nextCharges(
+      [
+        sub({ name: "Old", next_billing_date: "2026-01-31" }),
+        sub({
+          name: "Trial",
+          is_trial: true,
+          trial_end_date: "2026-12-09",
+          next_billing_date: "2026-12-09",
+        }),
+      ],
+      TODAY,
+      4,
+    );
+    expect(result.map((c) => [c.sub.name, c.date, c.trialEnds])).toEqual([
+      ["Trial", "2026-12-09", true],
+      ["Old", "2026-12-31", false],
+    ]);
+  });
+
+  it("leaves out paused and cancelled subscriptions and finds seasonal ones a year out", () => {
+    const result = nextCharges(
+      [
+        sub({ name: "Paused", status: "paused" }),
+        sub({ name: "Gone", status: "cancelled" }),
+        sub({
+          name: "NBA",
+          billing_cycle: "seasonal",
+          season_start_month: 10,
+          season_end_month: 6,
+          next_billing_date: "2026-10-01",
+        }),
+      ],
+      TODAY,
+      4,
+    );
+    expect(result.map((c) => [c.sub.name, c.date])).toEqual([
+      ["NBA", "2027-10-01"],
     ]);
   });
 });

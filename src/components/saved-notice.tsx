@@ -6,7 +6,11 @@ import { useSearchParams } from "next/navigation";
  * Confirms a save or delete after a form redirects with a flag in the URL,
  * e.g. /subs?added=1 shows `messages.added`.
  */
-export function SavedNotice({ messages }: { messages: Record<string, string> }) {
+export function SavedNotice({
+  messages,
+}: {
+  messages: Record<string, string>;
+}) {
   const params = useSearchParams();
   const key = Object.keys(messages).find((k) => params.get(k) === "1");
   if (!key) return null;
