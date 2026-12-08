@@ -603,3 +603,13 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 - "Something went wrong" pages (`error.tsx` in the app and at the root) with Try again (Next.js 16's `retry()`, which re-fetches the page) and Go to Home. They say "your data is safe", and mention the connection if the phone is offline; the real error only goes to the console.
 - The green "saved" banners are now toasts: they slide up above the bottom bar, go away after 4 seconds or on ×, are announced by screen readers, and take the `?added=1`-style flag out of the URL so a refresh doesn't show them again.
 - Tested with Playwright in light and dark: unknown address gives a real 404 status, a made-up subscription id shows the in-app page, a temporary page that throws shows the error page (then deleted), and the toast appears, leaves the URL, disappears, and doesn't come back on refresh.
+
+## 2026-12-08: Accessibility check
+
+**Done**
+- Ran axe (the standard automated accessibility checker, WCAG 2.2 AA plus best practices) on all 12 screens in light and dark, 24 runs. It found 2 problems, both low contrast, now fixed: Home's "Full price" button (white on see-through purple, 4.39:1, now solid dark indigo) and the sign-up password hint in dark mode (4.1:1, now zinc-400). Re-run: 0 problems on every screen.
+- Keyboard check: tabbed through Home, Subs, Add, Calendar, Shared and Settings; every stop (101 in all) shows a visible focus outline, including the hidden radio buttons, which show it on their styled label.
+- Already in place from earlier weeks: real labels on every input, errors linked to their fields and focused after a failed save, 44px tap targets, screen-reader text on icon buttons, live regions for toasts and errors, and motion only when the phone allows it.
+
+**Still to do**
+- Check on real phones (iOS Safari, Android Chrome): needs the user's phone.

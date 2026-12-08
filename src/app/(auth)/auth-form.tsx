@@ -64,7 +64,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           {mode === "signup" && (
             <span
               id="password-hint"
-              className="text-xs font-normal text-zinc-500"
+              className="text-xs font-normal text-zinc-500 dark:text-zinc-400"
             >
               At least {MIN_PASSWORD_LENGTH} characters.
             </span>
