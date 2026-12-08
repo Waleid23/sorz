@@ -1,3 +1,4 @@
+import { glyphColor, logoFor } from "@/lib/subscriptions/logos";
 import type { Category } from "@/lib/subscriptions/options";
 
 /** Badge colors per category. Full class names so Tailwind keeps them. */
@@ -21,9 +22,9 @@ export function initial(name: string): string {
 }
 
 /**
- * A rounded square with the service's first letter, colored by category.
- * Stands in for a logo, so it works for any service name. Decorative: the
- * name is always shown next to it.
+ * A rounded square for a service: its brand logo on the brand color when
+ * it's a known service (see logos.ts), otherwise its first letter, colored
+ * by category. Decorative: the name is always shown next to it.
  */
 export function ServiceBadge({
   name,
@@ -38,6 +39,24 @@ export function ServiceBadge({
     sm: "size-9 rounded-xl text-base",
     md: "size-11 rounded-2xl text-xl",
   };
+  const logo = logoFor(name);
+  if (logo) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`flex shrink-0 items-center justify-center ring-1 ring-black/5 ring-inset dark:ring-white/15 ${sizes[size]}`}
+        style={{ backgroundColor: `#${logo.hex}` }}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-[55%]"
+          fill={glyphColor(logo.hex)}
+        >
+          <path d={logo.path} />
+        </svg>
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"

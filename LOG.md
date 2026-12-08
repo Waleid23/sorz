@@ -576,3 +576,13 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 - Letter badges instead of real logos: logos are other companies' trademarks, and badges work for any service name.
 - Kept the category chart and the free-trial card on Home even though draft C didn't show them, since they're Week 4 features.
 - The Home button says "Mark paid" rather than the draft's "Paid", so it doesn't read like a status.
+
+## 2026-12-08: Brand logos
+
+**Done**
+- Known services now show their real logo (white or black on the brand color) instead of a letter: `src/lib/subscriptions/logos.ts` matches the name ("iCloud+", "Uber One", "DashPass", "PS Plus" all work) against 32 services from Simple Icons, bundled in the app. 12 of the 16 quick-add services have one; Hulu, Disney+, Xbox Game Pass and Amazon Prime aren't in Simple Icons (those companies asked to be left out), so they and any unknown name keep the letter badge.
+- 19 new tests (201 total): every quick-add service checked, name variations, unknown names not guessed, and white-vs-black glyph picked by contrast (black on Spotify green).
+
+**Decisions**
+- Bundled logos rather than fetching website icons from Google's icon service: no outside requests, so nobody learns which services a user pays for, and it works offline. The tradeoff is the 4 missing brands.
+- Logos are trademarks of their owners, shown only to label the service; the README will say so. Simple Icons itself is CC0.
