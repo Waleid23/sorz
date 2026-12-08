@@ -121,7 +121,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] "Who owes me" summary on the Shared tab and dashboard
 - [x] Show only your own share in your spending totals, with an option to show the full price
 - [ ] Polish: accessibility check (labels, contrast, focus), dark mode, check on real phones (iOS Safari, Android Chrome)
-- [ ] Error handling and toasts; 404 page
+- [x] Error handling and toasts; 404 page
 - [ ] README with screenshots and the live link; final deploy
 
 ### Stretch goals

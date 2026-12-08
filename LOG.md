@@ -595,3 +595,11 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 - Settings: the account section sits in a white tile.
 - Contrast: grey text went from zinc-500 to zinc-600, since zinc-500 drops to 4.4:1 on the grey background (needs 4.5:1); fixed two labels that had no dark-mode color. Loading placeholders and hover colors darkened so they still show on grey.
 - Checked every screen at 375px in light and dark, and re-ran the Home and shared-plan browser tests: all pass, no console errors.
+
+## 2026-12-08: Error pages, 404 and toasts
+
+**Done**
+- 404 page for any address that doesn't exist (`src/app/not-found.tsx`), and an in-app "Couldn't find that" page with the bottom bar for a deleted or someone else's subscription or plan (`src/app/(app)/not-found.tsx`).
+- "Something went wrong" pages (`error.tsx` in the app and at the root) with Try again (Next.js 16's `retry()`, which re-fetches the page) and Go to Home. They say "your data is safe", and mention the connection if the phone is offline; the real error only goes to the console.
+- The green "saved" banners are now toasts: they slide up above the bottom bar, go away after 4 seconds or on ×, are announced by screen readers, and take the `?added=1`-style flag out of the URL so a refresh doesn't show them again.
+- Tested with Playwright in light and dark: unknown address gives a real 404 status, a made-up subscription id shows the in-app page, a temporary page that throws shows the error page (then deleted), and the toast appears, leaves the URL, disappears, and doesn't come back on refresh.
