@@ -528,3 +528,14 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 **Next (week 5)**
 - Create a free Resend account (needed for reminder emails).
 - Shared plans and splits, reminder settings and the daily reminder email (Vercel Cron + Resend), then polish: accessibility, real-phone checks, error handling and a 404 page, README with screenshots.
+
+## 2026-12-08: Week 5 scope change: no reminder emails
+
+**Decision**
+- Cut reminder emails (Resend + Vercel Cron) and the reminder settings from week 5; moved them to the stretch goals.
+- Why: the dashboard already shows what renews in the next 7 days and which free trials are about to end, and the email setup (a Resend account, extra secrets in Vercel, a daily job using the service-role key) is a lot of extra moving parts for the last week.
+- Tradeoff: the app can only warn people when they open it, not someone who forgets to check it.
+- Updated PLAN.md (goals, stack, risks, Week 5 list, definition of done) and CLAUDE.md. The `reminders_sent` table and `reminder_days_before` column stay in the database, unused, for the stretch goal.
+
+**Next**
+- Week 5 list: shared plans and splits, then polish (accessibility, real-phone checks, error handling, 404 page, README with screenshots).

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-Sorz is a phone-first subscription tracker web app (Artifact 5 moonshot, a five-week solo project). Users track subscriptions and free trials, see monthly and yearly spending, get renewal reminders, and manage shared plans they split with friends.
+Sorz is a phone-first subscription tracker web app (Artifact 5 moonshot, a five-week solo project). Users track subscriptions and free trials, see monthly and yearly spending, see upcoming renewals and trials ending soon, and manage shared plans they split with friends.
 
 **Read [PLAN.md](PLAN.md) first.** It has the user research, requirements, data model, and the week-by-week task list. Update the checkboxes there as tasks are finished.
 **Add an entry to [LOG.md](LOG.md)** at the end of each work session (date, what was done, decisions, next steps).
@@ -9,7 +9,7 @@ Sorz is a phone-first subscription tracker web app (Artifact 5 moonshot, a five-
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - Supabase (Postgres, Auth, Row Level Security)
-- Vercel hosting; Vercel Cron + Resend for reminder emails
+- Vercel hosting (reminder emails via Vercel Cron + Resend were cut in week 5; now a stretch goal)
 - Vitest for unit tests
 
 ## Rules for this project
@@ -17,9 +17,9 @@ Sorz is a phone-first subscription tracker web app (Artifact 5 moonshot, a five-
 - **Billing cycles** are `monthly`, `yearly`, and `seasonal`. All totals go through the shared normalization helpers (`toMonthly` / `toYearly`). Never calculate totals inline.
 - **Categories** include Streaming, Gaming, Food Delivery, Shopping, Cloud Storage, Music, Sports, and Other, not just streaming.
 - **Multiple subscriptions of the same service** (e.g. several Twitch subs) must be supported. Use the `label` field; never assume names are unique.
-- **Security:** every table has RLS enabled. Never expose the Supabase service-role key to the client; use it only in server code such as the cron route.
+- **Security:** every table has RLS enabled. Never expose the Supabase service-role key to the client; use it only in server code.
 - **Date math** (renewals, trials, seasons) must have unit tests, including month-end and leap-year cases.
 - Keep changes small and focused, matching the PLAN.md tasks. Don't write code for features outside the current week's scope unless asked.
 
 ## Status
-Week 4 of 5 done (week 1 planning, week 2 setup, week 3 accounts and subscriptions, week 4 dashboard, calendar and trials). The app is live at https://sorz-eight.vercel.app. The "Weeks 2–3" and "Week 3" lists in PLAN.md are done: Supabase (client helpers in `src/lib/supabase/`, session refresh and route protection in `src/proxy.ts`), schema with RLS (`supabase/migrations/`), seed data (`supabase/seed.sql`), phone app shell, `toMonthly` / `toYearly` in `src/lib/costs.ts`, email + password auth, and subscriptions: add (with presets, seasonal, free trial, label), list by category, edit, duplicate, pause/cancel, delete (`src/app/(app)/subs/`, `src/lib/subscriptions/`). Tests: `npm test` (unit) and `npm run test:rls` (row-level security on the real Supabase project, needs both test users in `.env.local`). Week 4 added renewal date math (`src/lib/renewals.ts`), the Home dashboard (totals, free trials with Keep it / I cancelled it, coming up in 7 days, spending by category) and the Calendar tab (`src/lib/calendar.ts`). Next: the Week 5 list in PLAN.md (shared plans, reminders, polish).
+Week 4 of 5 done (week 1 planning, week 2 setup, week 3 accounts and subscriptions, week 4 dashboard, calendar and trials). The app is live at https://sorz-eight.vercel.app. The "Weeks 2–3" and "Week 3" lists in PLAN.md are done: Supabase (client helpers in `src/lib/supabase/`, session refresh and route protection in `src/proxy.ts`), schema with RLS (`supabase/migrations/`), seed data (`supabase/seed.sql`), phone app shell, `toMonthly` / `toYearly` in `src/lib/costs.ts`, email + password auth, and subscriptions: add (with presets, seasonal, free trial, label), list by category, edit, duplicate, pause/cancel, delete (`src/app/(app)/subs/`, `src/lib/subscriptions/`). Tests: `npm test` (unit) and `npm run test:rls` (row-level security on the real Supabase project, needs both test users in `.env.local`). Week 4 added renewal date math (`src/lib/renewals.ts`), the Home dashboard (totals, free trials with Keep it / I cancelled it, coming up in 7 days, spending by category) and the Calendar tab (`src/lib/calendar.ts`). Next: the Week 5 list in PLAN.md (shared plans and polish). Reminder emails were moved to the stretch goals.

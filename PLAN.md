@@ -8,7 +8,7 @@ Sorz is a phone-first web app for keeping track of subscriptions and free trials
 
 - See every subscription in one place, grouped by category
 - See what they spend per month and per year
-- Get reminders before a renewal or a free trial's end
+- See what renews soon and which free trials are about to end
 - Track shared plans they split with friends: who is on which plan, each person's share, and who still owes money
 
 ## Who it's for
@@ -39,7 +39,7 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 | NBA League Pass, Prime, Netflix | Billing cycles: **monthly**, **yearly**, and **seasonal** (pays only for part of the year, e.g. Oct–Jun) |
 | Several Twitch subs | Adding many small subscriptions of the same kind should be quick: a "duplicate" button and an optional label like "Twitch — streamerA" |
 | DashPass, Game Pass, iCloud+, Prime | Categories beyond streaming: Streaming, Gaming, Food Delivery, Shopping, Cloud Storage, Music, Sports, Other |
-| Forgot about DashPass | Renewal and trial-end reminders; a dashboard that makes forgotten charges easy to spot |
+| Forgot about DashPass | A dashboard that shows charges coming up soon and free trials about to end, so forgotten charges are easy to spot |
 | Shares Crunchyroll and works out the split by hand | Shared plans with members, automatic per-person share, and paid/owed status |
 
 ## Stack
@@ -50,8 +50,6 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 | Styling | **Tailwind CSS** (mobile-first by default) | — |
 | Database + Auth | **Supabase** (Postgres + Supabase Auth + Row Level Security) | 500 MB database, 50k monthly active users |
 | Hosting | **Vercel** (Hobby plan) | Free for personal, non-commercial use |
-| Reminder emails | **Resend** | ~100 emails/day |
-| Scheduled jobs | **Vercel Cron** | Hobby plan: runs once a day |
 
 ### Why this stack
 - One repo and one language (TypeScript) for the frontend and backend. Server Actions and route handlers replace a separate API server.
@@ -61,7 +59,7 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 
 ### Tradeoffs and risks
 - **Supabase free projects pause after about a week of no activity.** It's a one-click restore, but do it before demos. A scheduled ping can keep the project awake.
-- **Vercel Hobby cron runs at most once a day**, so reminders are checked daily rather than at an exact hour. That's fine for "renews in 3 days" alerts.
+- **No reminder emails (scope change in week 5).** The app only shows upcoming charges when it's opened; it can't warn someone who forgets to check it. Emails (Resend + Vercel Cron) are a stretch goal.
 - **Vendor lock-in**: Supabase Auth and RLS are specific to Supabase. The data itself is plain Postgres and easy to export.
 - **Learning curve**: App Router (server vs. client components) and RLS policies are the hardest new concepts. The setup and scaffold work (weeks 2–3) covers both early.
 - **Alternatives considered:**
@@ -71,11 +69,11 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 
 ## Data model (draft)
 
-- **profiles**: id (= auth user), display_name, currency, reminder_days_before (default 3)
+- **profiles**: id (= auth user), display_name, currency, reminder_days_before (default 3; not used yet, kept for the reminder-email stretch goal)
 - **subscriptions**: id, user_id, name, label (e.g. the streamer's name), category, price, currency, billing_cycle (`monthly` | `yearly` | `seasonal`), season_start_month, season_end_month, next_billing_date, is_trial, trial_end_date, status (`active` | `paused` | `cancelled`), notes, created_at
 - **shared_plans**: id, subscription_id, owner_id, split_type (`equal` | `custom`)
 - **plan_members**: id, shared_plan_id, name, contact (optional), share_amount, paid_through_date / status (`paid` | `owes`)
-- **reminders_sent**: id, subscription_id, kind (`renewal` | `trial_end`), for_date. This stops the same reminder from being sent twice.
+- **reminders_sent**: id, subscription_id, kind (`renewal` | `trial_end`), for_date. This stops the same reminder from being sent twice. Not used yet (stretch goal).
 
 **How costs are normalized:** monthly cost = price for monthly plans; price ÷ 12 for yearly plans; for seasonal plans, the season's total price spread across the active months (shown as "in season" and "off season").
 
@@ -116,19 +114,18 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] "Convert trial to paid" and "Cancelled before charge" actions
 - [x] Tests for date math (month-end edge cases like Jan 31 → Feb 28, leap years)
 
-### Week 5: Shared plans, reminders, and polish
+### Week 5: Shared plans and polish
 - [ ] Mark a subscription as shared; add members by name
 - [ ] Even split calculated automatically; custom amounts as an option
 - [ ] For each member: paid / owes, and a "mark paid" button
 - [ ] "Who owes me" summary on the Shared tab and dashboard
 - [ ] Show only your own share in your spending totals, with an option to show the full price
-- [ ] Settings: how many days before to remind, on/off for email reminders
-- [ ] Daily Vercel Cron route: find upcoming renewals and trial ends, email them with Resend, record them in `reminders_sent`
 - [ ] Polish: accessibility check (labels, contrast, focus), dark mode, check on real phones (iOS Safari, Android Chrome)
 - [ ] Error handling and toasts; 404 page
 - [ ] README with screenshots and the live link; final deploy
 
 ### Stretch goals
+- [ ] Reminder emails: settings (how many days before, on/off) and a daily Vercel Cron route that emails upcoming renewals and trial ends with Resend, recorded in `reminders_sent` (moved from week 5)
 - [ ] Installable PWA (manifest + icons) and web push notifications
 - [ ] Invite friends via link so they can see their own share and mark it as paid
 - [ ] Payment links (Venmo/Cash App deep links) in "owes" reminders
@@ -140,4 +137,4 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [ ] Spending trends over time
 
 ## Definition of done (MVP)
-A new user on a phone can sign up, add their subscriptions (including a seasonal one, a trial, and several of the same service), see accurate monthly and yearly totals, see upcoming renewals on a calendar, split a plan with friends and track who has paid, and receive a reminder email before a renewal. All of this works on the deployed Vercel URL.
+A new user on a phone can sign up, add their subscriptions (including a seasonal one, a trial, and several of the same service), see accurate monthly and yearly totals, see upcoming renewals on a calendar, split a plan with friends and track who has paid, and see on the dashboard what renews in the next week and which trials are about to end. All of this works on the deployed Vercel URL.
