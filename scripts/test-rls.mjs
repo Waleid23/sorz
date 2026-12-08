@@ -1,14 +1,16 @@
-// Row-level security check for the subscriptions table, run against the
-// real Supabase project: `npm run test:rls`.
+// Row-level security check for the subscriptions, shared_plans and
+// plan_members tables, run against the real Supabase project:
+// `npm run test:rls`.
 //
 // It logs in as two test users (A = TEST_USER_*, B = TEST_USER2_* in
 // .env.local) and as a logged-out visitor, then tries to read, change,
-// delete, and create subscriptions that aren't theirs. Every one of those
-// attempts must fail. Control checks confirm A *can* use their own row, so a
+// delete, and create subscriptions and shared-plan splits that aren't
+// theirs. Every one of those attempts must fail. Control checks confirm A *can* use their own row, so a
 // broken setup (e.g. nothing readable at all) can't pass by accident.
 //
-// It only touches rows it creates (named "ZZ RLS check") and deletes them at
-// the end, even if a check fails. Exits with code 1 if any check fails.
+// It only touches rows it creates (named "ZZ RLS check"; their shared plans
+// and members go with them) and deletes them at the end, even if a check
+// fails. Exits with code 1 if any check fails.
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -205,6 +207,97 @@ try {
     check(
       (changed?.length ?? 0) === 0,
       "A logged-out visitor can't edit a subscription",
+    );
+  }
+
+  // Shared plans and their members
+  {
+    const { data: plan, error: planErr } = await a.client
+      .from("shared_plans")
+      .insert({ subscription_id: aRow.id })
+      .select("id")
+      .single();
+    if (planErr) throw new Error(`A couldn't share their test row: ${planErr.message}`);
+    const { data: member, error: memberErr } = await a.client
+      .from("plan_members")
+      .insert({ shared_plan_id: plan.id, name: NAME })
+      .select("id")
+      .single();
+    if (memberErr) throw new Error(`A couldn't add a member: ${memberErr.message}`);
+    const { data: own } = await a.client
+      .from("plan_members")
+      .select("id")
+      .eq("id", member.id);
+    check(own?.length === 1, "A can read the people on their own shared plan");
+
+    const { data: seePlan } = await b.client
+      .from("shared_plans")
+      .select("id")
+      .eq("id", plan.id);
+    const { data: seeMember } = await b.client
+      .from("plan_members")
+      .select("id")
+      .eq("id", member.id);
+    check(
+      seePlan?.length === 0 && seeMember?.length === 0,
+      "B can't see A's shared plan or who is on it",
+    );
+
+    const { data: marked } = await b.client
+      .from("plan_members")
+      .update({ status: "paid" })
+      .eq("id", member.id)
+      .select("id");
+    const { data: status } = await a.client
+      .from("plan_members")
+      .select("status")
+      .eq("id", member.id)
+      .single();
+    check(
+      (marked?.length ?? 0) === 0 && status?.status === "owes",
+      "B can't mark someone on A's plan as paid",
+      `status is still ${status?.status}`,
+    );
+
+    const { error: addErr } = await b.client
+      .from("plan_members")
+      .insert({ shared_plan_id: plan.id, name: NAME });
+    check(
+      Boolean(addErr),
+      "B can't add someone to A's plan",
+      addErr ? `blocked: ${addErr.code}` : "insert succeeded",
+    );
+
+    const { error: shareErr } = await b.client
+      .from("shared_plans")
+      .insert({ subscription_id: bRow.id, owner_id: a.id });
+    const { error: hijackErr } = await b.client
+      .from("shared_plans")
+      .insert({ subscription_id: aRow.id });
+    check(
+      Boolean(shareErr) && Boolean(hijackErr),
+      "B can't create a shared plan in A's name or on A's subscription",
+    );
+
+    const { data: removed } = await b.client
+      .from("plan_members")
+      .delete()
+      .eq("id", member.id)
+      .select("id");
+    const { data: stillThere } = await a.client
+      .from("plan_members")
+      .select("id")
+      .eq("id", member.id);
+    check(
+      (removed?.length ?? 0) === 0 && stillThere?.length === 1,
+      "B can't remove someone from A's plan",
+    );
+
+    const { data: anonMembers } = await anon.from("plan_members").select("id");
+    const { data: anonPlans } = await anon.from("shared_plans").select("id");
+    check(
+      anonMembers?.length === 0 && anonPlans?.length === 0,
+      "A logged-out visitor can't see any shared plans or members",
     );
   }
 } finally {

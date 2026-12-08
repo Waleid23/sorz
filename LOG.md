@@ -539,3 +539,24 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Next**
 - Week 5 list: shared plans and splits, then polish (accessibility, real-phone checks, error handling, 404 page, README with screenshots).
+
+## 2026-12-08: Shared plans
+
+**Done**
+- Split math in `src/lib/shared/split.ts`, worked out in whole cents so every split adds up to the price exactly. Even split: friends' shares round down to the cent and you cover the leftover pennies ($11.99 three ways: $3.99, $3.99, you $4.01). Custom split: each person pays their amount, you pay the rest.
+- "Paid" lasts until the next charge: Mark paid saves the subscription's next renewal as `paid_through_date`, and on that day they owe again. Paying on a renewal day covers until the renewal after.
+- Shared tab: "Owed to you" total and list, one card per plan (what you pay, each person's share, Owes you / Paid · next due Jan 5, Mark paid / Undo), and "Split a subscription" to pick one. Paused, cancelled, and still-free trial plans show "nothing due".
+- Split form (`/shared/[id]`, also linked from each subscription's edit page as "Split with friends"): add and remove people, Evenly / Custom amounts (switching to custom fills in the even amounts), live "You pay $X" preview that warns when shares add up to more than the plan, Stop sharing (with a confirm). Saving keeps people's paid status.
+- Home: "Owed to you" card, and totals and the category chart now count only your share, with a Your share / Full price toggle. The Subs list subtotals count your share too; shared rows show a Shared badge, the full price, and "you pay $4.01".
+- `npm run test:rls` now also checks shared plans and members (7 new checks, 19 total): B can't see, mark paid, add to, remove from, or create shared plans on A's subscriptions, and a logged-out visitor sees none.
+- 38 new unit tests (170 total): splits always add up (including tiny prices), custom leftovers without floating-point errors, paid-through dates (renewal day, month-end, leap year, seasonal), who owes (paused/cancelled/trial plans skipped), and the form checks.
+- Tested with Playwright at 375px, light and dark, on person1: mark paid / undo on Jordan (database checked), a temporary $11.99 plan split evenly then custom (over-the-price error, removing and adding people, Stop sharing), and the totals ($51.70/mo with your share, $59.68 full price). No console errors. Temporary rows deleted and Jordan/Sam put back as seeded.
+
+**Decisions**
+- You (the owner) cover the leftover cents on an even split, so friends never pay more than you.
+- The "Coming up" list still shows full prices, since that's what actually gets charged to your card.
+- Full price vs. your share is a link toggle (`/?price=full`) rather than a saved setting, so it's one tap and nothing to configure.
+- Saving a split takes a few separate database steps (no transaction). If one fails, the error says to try again, and saving again finishes the job.
+
+**Next**
+- Polish (accessibility, real-phone check), error handling and a 404 page, README with screenshots, final deploy.

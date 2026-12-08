@@ -118,8 +118,8 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Mark a subscription as shared; add members by name
 - [x] Even split calculated automatically; custom amounts as an option
 - [x] For each member: paid / owes, and a "mark paid" button
-- [ ] "Who owes me" summary on the Shared tab and dashboard
-- [ ] Show only your own share in your spending totals, with an option to show the full price
+- [x] "Who owes me" summary on the Shared tab and dashboard
+- [x] Show only your own share in your spending totals, with an option to show the full price
 - [ ] Polish: accessibility check (labels, contrast, focus), dark mode, check on real phones (iOS Safari, Android Chrome)
 - [ ] Error handling and toasts; 404 page
 - [ ] README with screenshots and the live link; final deploy

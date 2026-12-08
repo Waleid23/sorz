@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cycleSuffix, formatMoney, formatShortDate } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
+import { listSharedPlans } from "@/lib/shared/queries";
+import { withYourShare } from "@/lib/shared/split";
 import {
   groupByCategory,
   type ListedSubscription,
@@ -48,11 +50,19 @@ function Badge({
   );
 }
 
+/**
+ * One subscription. Shared ones arrive with `price` already cut to your
+ * share (for the totals), so `fullPrice` is what the service charges.
+ */
 function SubscriptionRow({
   sub,
+  fullPrice,
+  shared,
   year,
 }: {
   sub: ListedSubscription;
+  fullPrice: number;
+  shared: boolean;
   year: number;
 }) {
   const inactive = !isActive(sub);
@@ -73,6 +83,7 @@ function SubscriptionRow({
             )}
             {sub.is_trial && <Badge tone="amber">Trial</Badge>}
             {status && <Badge tone="zinc">{status}</Badge>}
+            {shared && <Badge tone="zinc">Shared</Badge>}
           </p>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             {sub.is_trial && sub.trial_end_date
@@ -83,10 +94,15 @@ function SubscriptionRow({
         <p
           className={`shrink-0 text-right font-semibold tabular-nums ${inactive ? "opacity-60" : ""}`}
         >
-          {formatMoney(sub.price, sub.currency)}
+          {formatMoney(fullPrice, sub.currency)}
           <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
             {cycleSuffix(sub.billing_cycle)}
           </span>
+          {shared && (
+            <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
+              you pay {formatMoney(sub.price, sub.currency)}
+            </span>
+          )}
         </p>
         <svg
           viewBox="0 0 24 24"
@@ -107,9 +123,12 @@ function SubscriptionRow({
 
 /** The signed-in user's subscriptions, grouped by category. Reads the session: render inside <Suspense>. */
 export async function SubscriptionList() {
-  const data = await listSubscriptions();
+  const [data, plans] = await Promise.all([
+    listSubscriptions(),
+    listSharedPlans(),
+  ]);
 
-  if (data === "error") {
+  if (data === "error" || plans === "error") {
     return (
       <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
         Couldn&apos;t load your subscriptions. Refresh the page to try again.
@@ -130,7 +149,10 @@ export async function SubscriptionList() {
 
   const today = todayISO();
   const year = Number(today.slice(0, 4));
-  const groups = groupByCategory(data, today);
+  // Subtotals count only your share of shared plans; rows show both.
+  const groups = groupByCategory(withYourShare(data, plans), today);
+  const fullPrice = new Map(data.map((s) => [s.id, s.price]));
+  const sharedIds = new Set(plans.map((p) => p.subscription_id));
 
   return (
     <div className="flex flex-col gap-6">
@@ -155,7 +177,13 @@ export async function SubscriptionList() {
           </div>
           <ul className="divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
             {group.subscriptions.map((sub) => (
-              <SubscriptionRow key={sub.id} sub={sub} year={year} />
+              <SubscriptionRow
+                key={sub.id}
+                sub={sub}
+                fullPrice={fullPrice.get(sub.id)!}
+                shared={sharedIds.has(sub.id)}
+                year={year}
+              />
             ))}
           </ul>
         </section>

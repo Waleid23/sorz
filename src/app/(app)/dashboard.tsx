@@ -6,6 +6,8 @@ import {
   formatWhen,
 } from "@/lib/format";
 import { todayISO } from "@/lib/renewals";
+import { listSharedPlans } from "@/lib/shared/queries";
+import { whoOwesYou, withYourShare } from "@/lib/shared/split";
 import { MONTHS } from "@/lib/subscriptions/options";
 import { listSubscriptions } from "@/lib/subscriptions/queries";
 import {
@@ -21,6 +23,7 @@ import {
   upcomingCharges,
   type UpcomingCharge,
 } from "@/lib/subscriptions/upcoming";
+import { OwedCard } from "./shared/owed-card";
 import { TrialActions } from "./trial-actions";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -224,10 +227,49 @@ function CategoryChart({ rows }: { rows: CategorySpending[] }) {
   );
 }
 
+/**
+ * Switches the totals between your share of shared plans (the default) and
+ * their full price. Links, so the choice lives in the URL (?price=full).
+ */
+function PriceToggle({ full }: { full: boolean }) {
+  const option = (href: string, label: string, selected: boolean) => (
+    <Link
+      href={href}
+      scroll={false}
+      replace
+      aria-current={selected ? "true" : undefined}
+      className={`flex h-11 flex-1 items-center justify-center rounded-lg text-sm font-medium focus-visible:outline-2 focus-visible:outline-white ${
+        selected
+          ? "bg-white text-indigo-700"
+          : "text-indigo-50 hover:bg-white/10"
+      }`}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <nav
+      aria-label="Count shared plans as"
+      className="mt-4 flex gap-1 rounded-xl bg-white/15 p-1"
+    >
+      {option("/", "Your share", !full)}
+      {option("/?price=full", "Full price", full)}
+    </nav>
+  );
+}
+
 /** The Home tab's spending overview. Reads the session and database: render inside <Suspense>. */
-export async function Dashboard() {
-  const subs = await listSubscriptions();
-  if (subs === "error") {
+export async function Dashboard({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [subs, plans, params] = await Promise.all([
+    listSubscriptions(),
+    listSharedPlans(),
+    searchParams,
+  ]);
+  if (subs === "error" || plans === "error") {
     return (
       <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
         Couldn&apos;t load your spending. Refresh the page to try again.
@@ -257,8 +299,14 @@ export async function Dashboard() {
 
   const today = todayISO();
   const monthName = MONTHS[Number(today.slice(5, 7)) - 1].label;
-  const { paying, trials } = summarizeSpending(subs, today);
-  const byCategory = spendingByCategory(subs, today);
+  // Shared plans count as just your part, unless the full price is asked for.
+  const full = params.price === "full";
+  const counted = full ? subs : withYourShare(subs, plans);
+  const { paying, trials } = summarizeSpending(counted, today);
+  const byCategory = spendingByCategory(counted, today);
+  const owed = whoOwesYou(subs, plans, today);
+  const sharedIds = new Set(plans.map((p) => p.subscription_id));
+  const sharing = subs.some((s) => sharedIds.has(s.id) && s.status === "active");
   const upcoming = upcomingCharges(subs, today);
   const trialList = trialsNeedingAttention(subs, today);
 
@@ -283,6 +331,7 @@ export async function Dashboard() {
           </span>{" "}
           a year · {plural(paying.count, "subscription")}
         </p>
+        {sharing && <PriceToggle full={full} />}
         {trials.count > 0 && (
           <p className="mt-4 rounded-xl bg-white/15 px-3 py-2 text-sm">
             +{formatMoney(trials.monthly)}/mo once your{" "}
@@ -295,6 +344,7 @@ export async function Dashboard() {
       {trialList.length > 0 && (
         <TrialsCard trials={trialList} year={Number(today.slice(0, 4))} />
       )}
+      {plans.length > 0 && <OwedCard {...owed} link />}
       <UpcomingCard charges={upcoming} />
       {byCategory.length > 0 && <CategoryChart rows={byCategory} />}
     </>
