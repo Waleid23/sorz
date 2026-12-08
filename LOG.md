@@ -631,3 +631,7 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 - `/auth/confirm`: if the link has a code but the swap fails, the email is already confirmed (Supabase only sends a code after confirming), so the login page now says "Your email is confirmed. Log in to get started." The "didn't work" message is kept for links Supabase couldn't confirm (expired or already used).
 - `/auth/confirm` also accepts Supabase's other link format (`token_hash` + `type`), which logs in from any browser, in case the email template is switched to it later.
 - Tested the three outcomes in the browser (code from another browser, expired link, bad token).
+
+## 2026-12-08: MVP done
+
+- The user checked the live app on their phone and it looks good, which was the last Week 5 task. Every core task in PLAN.md is ticked; what's left are the stretch goals.
