@@ -69,7 +69,7 @@ function SubscriptionRow({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
             <span className="truncate">{sub.name}</span>
             {sub.label && (
-              <span className="truncate text-sm font-normal text-zinc-500 dark:text-zinc-400">
+              <span className="truncate text-sm font-normal text-zinc-600 dark:text-zinc-400">
                 {sub.label}
               </span>
             )}
@@ -77,7 +77,7 @@ function SubscriptionRow({
             {status && <Badge tone="zinc">{status}</Badge>}
             {shared && <Badge tone="zinc">Shared</Badge>}
           </p>
-          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
             {sub.is_trial && sub.trial_end_date
               ? `Trial ends ${formatShortDate(sub.trial_end_date, year)}`
               : `Renews ${formatShortDate(sub.renews_on, year)}`}
@@ -88,7 +88,7 @@ function SubscriptionRow({
         >
           {formatMoney(fullPrice, sub.currency)}
           {/* The cycle goes underneath so long names keep their room. */}
-          <span className="block text-xs font-normal text-zinc-500 dark:text-zinc-400">
+          <span className="block text-xs font-normal text-zinc-600 dark:text-zinc-400">
             {shared
               ? `you pay ${formatMoney(sub.price, sub.currency)}${cycleSuffix(sub.billing_cycle)}`
               : cycleSuffix(sub.billing_cycle)}
@@ -130,7 +130,7 @@ export async function SubscriptionList() {
     return (
       <div className="rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
         <p className="font-medium">No subscriptions yet</p>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           Add the services you pay for to see them here.
         </p>
       </div>
@@ -157,15 +157,15 @@ export async function SubscriptionList() {
             </span>
             <h2 id={`cat-${group.category}`} className="flex-1 font-semibold">
               {group.label}{" "}
-              <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+              <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
                 ({group.subscriptions.length})
               </span>
             </h2>
-            <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+            <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
               {formatMoney(group.monthlyTotal)}/mo
             </p>
           </div>
-          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+          <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[20px] bg-white dark:divide-zinc-800 dark:bg-zinc-900">
             {group.subscriptions.map((sub) => (
               <SubscriptionRow
                 key={sub.id}
@@ -189,7 +189,7 @@ export function SubscriptionListSkeleton() {
       {[0, 1].map((i) => (
         <div
           key={i}
-          className="h-40 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900"
+          className="h-40 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900"
         />
       ))}
     </div>

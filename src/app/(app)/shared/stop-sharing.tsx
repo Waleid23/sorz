@@ -49,7 +49,7 @@ export function StopSharing({ id, name }: { id: string; name: string }) {
           autoFocus
           onClick={() => setConfirming(false)}
           disabled={pending}
-          className="h-12 rounded-xl border border-zinc-300 bg-white text-base font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+          className="h-12 rounded-xl border border-zinc-300 bg-white text-base font-medium hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"
         >
           Keep sharing
         </button>

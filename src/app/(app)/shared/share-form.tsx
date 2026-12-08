@@ -152,8 +152,9 @@ export function ShareForm({
     const first = formRef.current?.querySelector<HTMLElement>(
       '[aria-invalid="true"]',
     );
-    (first ?? formRef.current?.querySelector<HTMLElement>("#members-error"))
-      ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    (
+      first ?? formRef.current?.querySelector<HTMLElement>("#members-error")
+    )?.scrollIntoView({ block: "center", behavior: "smooth" });
     first?.focus({ preventScroll: true });
   }, [state]);
 
@@ -247,7 +248,7 @@ export function ShareForm({
             </label>
           ))}
         </div>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">
           {custom
             ? "Enter what each person pays you. You pay the rest."
             : "Split between you and everyone below."}
@@ -289,7 +290,7 @@ export function ShareForm({
                       <label htmlFor={shareId} className="sr-only">
                         What {row.name.trim() || `person ${i + 1}`} pays
                       </label>
-                      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-500">
+                      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-600 dark:text-zinc-400">
                         $
                       </span>
                       <input
@@ -311,13 +312,17 @@ export function ShareForm({
                       />
                     </div>
                   ) : (
-                    <input type="hidden" name="member_share" value={row.share} />
+                    <input
+                      type="hidden"
+                      name="member_share"
+                      value={row.share}
+                    />
                   )}
                   <button
                     type="button"
                     onClick={() => removeRow(row.key)}
                     aria-label={`Remove ${row.name.trim() || `person ${i + 1}`}`}
-                    className="flex size-12 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-red-400"
+                    className="flex size-12 shrink-0 items-center justify-center rounded-xl text-zinc-600 hover:bg-zinc-200 hover:text-red-600 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-red-400"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -357,7 +362,7 @@ export function ShareForm({
             ref={addButtonRef}
             type="button"
             onClick={addRow}
-            className="flex h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-base font-medium text-indigo-700 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:text-indigo-300 dark:hover:bg-zinc-900"
+            className="flex h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-base font-medium text-indigo-700 hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:text-indigo-300 dark:hover:bg-zinc-900"
           >
             <span aria-hidden="true" className="text-xl leading-none">
               +
@@ -401,7 +406,7 @@ export function ShareForm({
         </button>
         <Link
           href="/shared"
-          className="flex h-12 items-center justify-center rounded-xl text-base font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          className="flex h-12 items-center justify-center rounded-xl text-base font-medium text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-900"
         >
           Cancel
         </Link>

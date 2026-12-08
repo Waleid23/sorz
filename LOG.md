@@ -586,3 +586,12 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 **Decisions**
 - Bundled logos rather than fetching website icons from Google's icon service: no outside requests, so nobody learns which services a user pays for, and it works offline. The tradeoff is the 4 missing brands.
 - Logos are trademarks of their owners, shown only to label the service; the README will say so. Simple Icons itself is CC0.
+
+## 2026-12-08: Every tab matches Home
+
+**Done**
+- The whole signed-in app now has Home's look: grey background with white rounded tiles (no borders), in light and dark.
+- Subs, Calendar, Shared and Settings open with the same big heading as Home (`TabHeading` in `src/components/tab-heading.tsx`) instead of a top bar. Subs and Shared get Home's round + button (add a subscription, split a subscription), which replaced their full-width buttons. Sub-pages (add, edit, split) keep the top bar with a back arrow, now grey to match.
+- Settings: the account section sits in a white tile.
+- Contrast: grey text went from zinc-500 to zinc-600, since zinc-500 drops to 4.4:1 on the grey background (needs 4.5:1); fixed two labels that had no dark-mode color. Loading placeholders and hover colors darkened so they still show on grey.
+- Checked every screen at 375px in light and dark, and re-ran the Home and shared-plan browser tests: all pass, no console errors.

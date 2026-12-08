@@ -23,18 +23,18 @@ export function OwedCard({
   return (
     <section
       aria-labelledby="owed-heading"
-      className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+      className="overflow-hidden rounded-[20px] bg-white dark:bg-zinc-900"
     >
       <div className="px-4 pt-4">
         <h2 id="owed-heading" className="font-semibold">
           Owed to you
         </h2>
         {debts.length === 0 ? (
-          <p className="mt-1 pb-4 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 pb-4 text-sm text-zinc-600 dark:text-zinc-400">
             Everyone&apos;s paid up.
           </p>
         ) : (
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             <span className="text-2xl font-bold text-zinc-900 tabular-nums dark:text-zinc-100">
               {formatMoney(total)}
             </span>{" "}
@@ -51,7 +51,7 @@ export function OwedCard({
             >
               <p className="min-w-0 flex-1 truncate">
                 <span className="font-medium">{member.name}</span>{" "}
-                <span className="text-zinc-500 dark:text-zinc-400">
+                <span className="text-zinc-600 dark:text-zinc-400">
                   for {sub.name}
                   {sub.label && ` (${sub.label})`}
                 </span>

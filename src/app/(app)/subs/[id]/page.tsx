@@ -33,13 +33,13 @@ async function EditSubscription({
       <div className="flex flex-col gap-3">
         <Link
           href={`/subs/new?from=${sub.id}`}
-          className="flex h-12 items-center justify-center rounded-xl border border-zinc-300 text-base font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="flex h-12 items-center justify-center rounded-xl border border-zinc-300 text-base font-medium hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:hover:bg-zinc-900"
         >
           Duplicate
         </Link>
         <Link
           href={`/shared/${sub.id}`}
-          className="flex h-12 items-center justify-center rounded-xl border border-zinc-300 text-base font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          className="flex h-12 items-center justify-center rounded-xl border border-zinc-300 text-base font-medium hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-700 dark:hover:bg-zinc-900"
         >
           Split with friends
         </Link>

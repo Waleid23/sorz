@@ -46,13 +46,13 @@ function PresetPicker({
             type="button"
             aria-pressed={chosen === preset.name}
             onClick={() => onPick(preset)}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-zinc-300 px-4 text-sm font-medium whitespace-nowrap hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700 dark:border-zinc-700 dark:hover:bg-zinc-900 dark:aria-pressed:border-indigo-400 dark:aria-pressed:bg-indigo-950/50 dark:aria-pressed:text-indigo-300"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-zinc-300 px-4 text-sm font-medium whitespace-nowrap hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 aria-pressed:border-indigo-600 aria-pressed:bg-indigo-50 aria-pressed:text-indigo-700 dark:border-zinc-700 dark:hover:bg-zinc-900 dark:aria-pressed:border-indigo-400 dark:aria-pressed:bg-indigo-950/50 dark:aria-pressed:text-indigo-300"
           >
             {preset.name}
           </button>
         ))}
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-xs text-zinc-600 dark:text-zinc-400">
         Fills in the name, category and billing. You add the price.
       </p>
     </div>
@@ -82,7 +82,7 @@ function Field({
       </label>
       {children}
       {hint && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">{hint}</p>
       )}
       {error && (
         <p
@@ -142,7 +142,7 @@ function SegmentedChoice({
         ))}
       </div>
       {hint && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">{hint}</p>
       )}
       {error && (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
@@ -289,7 +289,7 @@ export function SubscriptionForm({
         error={errors.price}
       >
         <div className="relative">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-500">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-600 dark:text-zinc-400">
             $
           </span>
           <input
@@ -349,7 +349,7 @@ export function SubscriptionForm({
       <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-xl border border-zinc-300 px-3 py-2 dark:border-zinc-700">
         <span className="flex flex-col">
           <span className="text-base font-medium">Free trial</span>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs text-zinc-600 dark:text-zinc-400">
             Not charged until the trial ends
           </span>
         </span>
@@ -449,7 +449,7 @@ export function SubscriptionForm({
         </button>
         <Link
           href="/subs"
-          className="flex h-12 items-center justify-center rounded-xl text-base font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+          className="flex h-12 items-center justify-center rounded-xl text-base font-medium text-zinc-600 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:bg-zinc-900"
         >
           Cancel
         </Link>

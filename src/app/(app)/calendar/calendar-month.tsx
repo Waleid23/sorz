@@ -28,7 +28,7 @@ const longDate = (date: string) =>
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const arrowClass =
-  "flex size-11 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-zinc-300 dark:hover:bg-zinc-800";
+  "flex size-11 items-center justify-center rounded-full text-zinc-600 hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-zinc-300 dark:hover:bg-zinc-800";
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
   return (
@@ -83,7 +83,7 @@ export function CalendarMonth({
     <div className="flex flex-col gap-4">
       <section
         aria-labelledby="month-heading"
-        className="rounded-2xl border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-[20px] bg-white p-3 dark:bg-zinc-900"
       >
         <div className="mb-2 flex items-center justify-between">
           <Link
@@ -97,7 +97,7 @@ export function CalendarMonth({
             <h2 id="month-heading" className="font-semibold">
               {title}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
               {total === 0 ? "No renewals" : plural(total, "renewal")}
               {todayHref && (
                 <>
@@ -119,7 +119,7 @@ export function CalendarMonth({
 
         <div
           aria-hidden="true"
-          className="grid grid-cols-7 pb-1 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400"
+          className="grid grid-cols-7 pb-1 text-center text-xs font-medium text-zinc-600 dark:text-zinc-400"
         >
           {WEEKDAYS.map((d) => (
             <span key={d}>{d}</span>
@@ -146,11 +146,11 @@ export function CalendarMonth({
                 className={`mx-auto flex h-12 w-full max-w-12 flex-col items-center justify-center gap-1 rounded-xl text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-indigo-500 ${
                   isSelected
                     ? "bg-indigo-600 font-semibold text-white dark:bg-indigo-500"
-                    : `hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+                    : `hover:bg-zinc-200 dark:hover:bg-zinc-800 ${
                         isToday
                           ? "font-semibold text-indigo-700 ring-2 ring-indigo-600 ring-inset dark:text-indigo-300 dark:ring-indigo-400"
                           : isPast
-                            ? "text-zinc-400 dark:text-zinc-500"
+                            ? "text-zinc-400 dark:text-zinc-600"
                             : ""
                       }`
                 }`}
@@ -184,12 +184,12 @@ export function CalendarMonth({
       <section
         aria-live="polite"
         aria-labelledby="day-heading"
-        className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+        className="rounded-[20px] bg-white dark:bg-zinc-900"
       >
         {selected === null ? (
           <p
             id="day-heading"
-            className="p-4 text-sm text-zinc-500 dark:text-zinc-400"
+            className="p-4 text-sm text-zinc-600 dark:text-zinc-400"
           >
             Tap a day to see what renews.
           </p>
@@ -199,7 +199,7 @@ export function CalendarMonth({
               {longDate(selected)}
             </h2>
             {selectedCharges.length === 0 ? (
-              <p className="px-4 pt-1 pb-4 text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="px-4 pt-1 pb-4 text-sm text-zinc-600 dark:text-zinc-400">
                 Nothing renews this day.
               </p>
             ) : (
@@ -214,7 +214,7 @@ export function CalendarMonth({
                         <p className="truncate font-medium">
                           {c.name}
                           {c.label && (
-                            <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                            <span className="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">
                               {c.label}
                             </span>
                           )}
@@ -223,7 +223,7 @@ export function CalendarMonth({
                           className={`text-sm ${
                             c.trialEnds
                               ? "font-medium text-amber-700 dark:text-amber-300"
-                              : "text-zinc-500 dark:text-zinc-400"
+                              : "text-zinc-600 dark:text-zinc-400"
                           }`}
                         >
                           {c.trialEnds ? "Free trial ends" : "Renews"}
@@ -231,7 +231,7 @@ export function CalendarMonth({
                       </div>
                       <p className="shrink-0 text-right font-semibold tabular-nums">
                         {formatMoney(c.price, c.currency)}
-                        <span className="text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                        <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">
                           {cycleSuffix(c.billing_cycle)}
                         </span>
                       </p>

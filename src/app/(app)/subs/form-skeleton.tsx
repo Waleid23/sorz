@@ -5,7 +5,7 @@ export function SubscriptionFormSkeleton() {
       {[0, 1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className="h-[4.75rem] animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-900"
+          className="h-[4.75rem] animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-900"
         />
       ))}
     </div>

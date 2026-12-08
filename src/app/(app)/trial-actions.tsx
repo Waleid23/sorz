@@ -33,7 +33,7 @@ function OutcomeButton({
         className={`h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-60 ${
           primary
             ? "bg-indigo-600 text-white hover:bg-indigo-500"
-            : "border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            : "border border-zinc-300 hover:bg-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-800"
         }`}
       >
         {pending ? "Saving…" : label}

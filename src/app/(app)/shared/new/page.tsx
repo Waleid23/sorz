@@ -34,7 +34,7 @@ async function SubscriptionPicker() {
   if (choices.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
           {subs.length === 0
             ? "Add a subscription first, then you can split it with friends."
             : "All your active subscriptions are already shared."}
@@ -54,7 +54,7 @@ async function SubscriptionPicker() {
       <h2 id="pick-heading" className="mb-2 text-sm font-medium">
         Which one do you split?
       </h2>
-      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+      <ul className="divide-y divide-zinc-200 overflow-hidden rounded-[20px] bg-white dark:divide-zinc-800 dark:bg-zinc-900">
         {choices.map((sub) => (
           <li key={sub.id}>
             <Link
@@ -64,12 +64,12 @@ async function SubscriptionPicker() {
               <p className="min-w-0 flex-1 truncate font-medium">
                 {sub.name}
                 {sub.label && (
-                  <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+                  <span className="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">
                     {sub.label}
                   </span>
                 )}
               </p>
-              <p className="shrink-0 text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+              <p className="shrink-0 text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
                 {formatMoney(sub.price, sub.currency)}
                 {cycleSuffix(sub.billing_cycle)}
               </p>
@@ -90,7 +90,7 @@ export default function NewSharedPlanPage() {
           fallback={
             <div
               aria-hidden="true"
-              className="h-48 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900"
+              className="h-48 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900"
             />
           }
         >

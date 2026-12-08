@@ -8,8 +8,9 @@ import { BottomNav } from "@/components/bottom-nav";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      {/* Bottom padding keeps content clear of the fixed nav (h-14 + safe area). */}
-      <div className="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+      {/* Grey behind the white tiles, like Home. Bottom padding keeps content
+          clear of the fixed nav (h-14 + safe area). */}
+      <div className="flex flex-1 flex-col bg-zinc-100 pb-[calc(3.5rem+env(safe-area-inset-bottom))] dark:bg-zinc-950">
         {children}
       </div>
       {/* usePathname suspends on dynamic routes with cacheComponents; the fallback

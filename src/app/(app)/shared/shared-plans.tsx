@@ -40,7 +40,7 @@ function PlanCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+      className="overflow-hidden rounded-[20px] bg-white dark:bg-zinc-900"
     >
       <Link
         href={`/shared/${sub.id}`}
@@ -50,16 +50,16 @@ function PlanCard({
           <h2 id={headingId} className="truncate font-semibold">
             {sub.name}
             {sub.label && (
-              <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">
+              <span className="ml-2 text-sm font-normal text-zinc-600 dark:text-zinc-400">
                 {sub.label}
               </span>
             )}
           </h2>
-          <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+          <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
             {formatMoney(sub.price, sub.currency)}
             {cycleSuffix(sub.billing_cycle)} ·{" "}
-            {plan.split_type === "equal" ? "split evenly" : "custom split"} · you
-            pay{" "}
+            {plan.split_type === "equal" ? "split evenly" : "custom split"} ·
+            you pay{" "}
             <span className="font-semibold text-zinc-900 dark:text-zinc-100">
               {formatMoney(split.yours, sub.currency)}
             </span>
@@ -70,7 +70,7 @@ function PlanCard({
         </span>
       </Link>
       {reason && (
-        <p className="border-t border-zinc-200 px-4 py-2 text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+        <p className="border-t border-zinc-200 px-4 py-2 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
           {reason}
         </p>
       )}
@@ -106,7 +106,7 @@ function PlanCard({
                       ? "font-medium text-amber-700 dark:text-amber-300"
                       : paid
                         ? "text-emerald-700 dark:text-emerald-400"
-                        : "text-zinc-500 dark:text-zinc-400"
+                        : "text-zinc-600 dark:text-zinc-400"
                   }`}
                 >
                   {status}
@@ -158,7 +158,7 @@ export async function SharedPlans() {
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
         <div>
           <p className="font-medium">No shared plans yet</p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             Split a subscription with friends to see what each person pays and
             who still owes you.
           </p>
@@ -182,7 +182,6 @@ export async function SharedPlans() {
   return (
     <>
       <OwedCard debts={debts} total={total} />
-      {shareLink}
       {sorted.map((plan) => (
         <PlanCard
           key={plan.id}
@@ -199,8 +198,8 @@ export async function SharedPlans() {
 export function SharedPlansSkeleton() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-4">
-      <div className="h-28 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />
-      <div className="h-40 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />
+      <div className="h-28 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900" />
+      <div className="h-40 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900" />
     </div>
   );
 }

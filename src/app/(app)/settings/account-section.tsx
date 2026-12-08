@@ -24,7 +24,7 @@ export async function AccountSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-sm text-zinc-600 dark:text-zinc-400">
         Logged in as{" "}
         <span className="font-medium break-all text-zinc-900 dark:text-zinc-100">
           {email}

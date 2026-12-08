@@ -15,7 +15,10 @@ export const metadata: Metadata = { title: "Split a plan · Sorz" };
 /** Loads the subscription and its plan (if shared yet). Reads params and the session, so it sits behind Suspense. */
 async function EditSharedPlan({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [sub, plan] = await Promise.all([getSubscription(id), getSharedPlan(id)]);
+  const [sub, plan] = await Promise.all([
+    getSubscription(id),
+    getSharedPlan(id),
+  ]);
   if (sub === "error" || plan === "error") return <LoadError />;
   if (!sub) notFound();
   const name = sub.label ? `${sub.name} (${sub.label})` : sub.name;
@@ -26,12 +29,12 @@ async function EditSharedPlan({ params }: { params: Promise<{ id: string }> }) {
         <h2 className="text-xl font-semibold">
           {sub.name}
           {sub.label && (
-            <span className="ml-2 text-base font-normal text-zinc-500 dark:text-zinc-400">
+            <span className="ml-2 text-base font-normal text-zinc-600 dark:text-zinc-400">
               {sub.label}
             </span>
           )}
         </h2>
-        <p className="text-sm text-zinc-500 tabular-nums dark:text-zinc-400">
+        <p className="text-sm text-zinc-600 tabular-nums dark:text-zinc-400">
           {formatMoney(sub.price, sub.currency)}
           {cycleSuffix(sub.billing_cycle)}
         </p>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/page-header";
+import { TAB_MAIN, TabHeading } from "@/components/tab-heading";
 import {
   firstDay,
   lastDay,
@@ -73,21 +73,19 @@ async function CalendarView({
 function CalendarSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-hidden="true">
-      <div className="h-80 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />
-      <div className="h-24 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />
+      <div className="h-80 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900" />
+      <div className="h-24 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900" />
     </div>
   );
 }
 
 export default function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   return (
-    <>
-      <PageHeader title="Calendar" />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-        <Suspense fallback={<CalendarSkeleton />}>
-          <CalendarView searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </>
+    <main className={TAB_MAIN}>
+      <TabHeading title="Calendar" />
+      <Suspense fallback={<CalendarSkeleton />}>
+        <CalendarView searchParams={searchParams} />
+      </Suspense>
+    </main>
   );
 }
