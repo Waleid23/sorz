@@ -115,9 +115,9 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Tests for date math (month-end edge cases like Jan 31 → Feb 28, leap years)
 
 ### Week 5: Shared plans and polish
-- [ ] Mark a subscription as shared; add members by name
-- [ ] Even split calculated automatically; custom amounts as an option
-- [ ] For each member: paid / owes, and a "mark paid" button
+- [x] Mark a subscription as shared; add members by name
+- [x] Even split calculated automatically; custom amounts as an option
+- [x] For each member: paid / owes, and a "mark paid" button
 - [ ] "Who owes me" summary on the Shared tab and dashboard
 - [ ] Show only your own share in your spending totals, with an option to show the full price
 - [ ] Polish: accessibility check (labels, contrast, focus), dark mode, check on real phones (iOS Safari, Android Chrome)

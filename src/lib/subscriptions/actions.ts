@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/require-user";
 import type { SubscriptionFormValues } from "./form-values";
 import { subscriptionSchema, type SubscriptionField } from "./schema";
 
@@ -33,19 +33,6 @@ const FIELDS: SubscriptionField[] = [
 ];
 
 const isId = (id: unknown): id is string => z.uuid().safeParse(id).success;
-
-/**
- * Server Actions can be called directly, so re-check the session instead of
- * relying on the page being protected. RLS also limits every query to the
- * user's own rows.
- */
-async function requireUser() {
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  const userId = auth?.claims.sub;
-  if (!userId) redirect("/login");
-  return { supabase, userId };
-}
 
 /**
  * Saves the add or edit form. With no `subscriptionId` it adds a new
