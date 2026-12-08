@@ -613,3 +613,12 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Still to do**
 - Check on real phones (iOS Safari, Android Chrome): needs the user's phone.
+
+## 2026-12-08: README
+
+**Done**
+- Wrote the README: what Sorz does, the live link, six screenshots (taken from the production build at 375px; Home also in dark mode, in `docs/screenshots/`), the stack, the main decisions (costs through `toMonthly`/`toYearly`, calendar-day dates, splits in whole cents, row-level security, logos without tracking), how to run the tests and the app locally, the project layout, known limits (no reminder emails, Supabase pausing, missing logos, USD only), and credits with the trademark note for the logos.
+- Checked the README's facts against the repo: 201 unit tests, 19 security checks, Node 20.9+, Tailwind 4.
+
+**Next**
+- The user checks the live app on a real phone; then the polish item is done and the MVP is finished.
