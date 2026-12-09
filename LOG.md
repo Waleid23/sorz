@@ -649,3 +649,7 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Next**
 - After pushing: confirm the first CI run is green on GitHub, and try Add to Home Screen on the user's phone.
+
+## 2026-12-08: Installed on a phone
+
+- The first GitHub Actions run passed, and the user added Sorz to their phone's home screen from the live app: it works. The project is done for now; anything more comes from the stretch goals in PLAN.md.
