@@ -635,3 +635,17 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 ## 2026-12-08: MVP done
 
 - The user checked the live app on their phone and it looks good, which was the last Week 5 task. Every core task in PLAN.md is ticked; what's left are the stretch goals.
+
+## 2026-12-08: Installable app and automatic checks (stretch)
+
+**Done**
+- **Installable (PWA).** `src/app/manifest.ts` (name, colors, icons, opens full screen) and a new app icon: a white "S" on the Home tile's indigo (`src/app/icon.svg` for the browser tab, `apple-icon.png` for iPhone, 192/512 and a maskable 512 in `public/` for Android). The default Next.js favicon is gone. iPhone tags come from `appleWebApp` in the root layout, and the light theme color now matches the grey page.
+- **Offline.** `public/sw.js` (registered only in production builds): app files come from the cache first; pages from the network first, saved as you open them, with the saved copy or a new `/offline` page when there's no connection. Pages with `?saved=1`-style flags, login screens and the email link aren't saved. Saved pages are deleted after logging out (by the worker when it sees /login, and by `ClearSavedPages` on the login and signup pages, since logging out is a client-side navigation the worker doesn't see). `/sw.js` is served with no-cache so updates reach phones.
+- Turned on Next's `experimental.useOffline`: taps and tab switches made offline wait and finish when the connection returns, and `OfflineBanner` shows "You're offline" above the nav.
+- **Install Sorz tile in Settings**: an Install button where the browser offers one (Chrome, Edge, Android; the event is caught early in `src/lib/pwa/install-prompt.ts`), Share → Add to Home Screen steps on iPhone and iPad, and a note once installed.
+- `/offline` is open without logging in (`routes.ts`, with tests), and the proxy skips `/sw.js` and `/manifest.webmanifest`.
+- **GitHub Actions CI** (`.github/workflows/ci.yml`): `npm ci`, lint, formatting check, type check, unit tests and build on Node 22 for pushes and pull requests to main. Placeholder Supabase values let the build run without secrets; `test:rls` stays local. Ran Prettier on the 7 files that had drifted so the formatting check passes. README badge added.
+- Checked in a production build with Playwright: the service worker takes control and saves pages; with the network off, Home reloads with its numbers, an unopened page shows the offline page, a tab switch shows the banner; Chrome reports no install problems (other than the test browser being incognito); logging out removes the saved pages. axe: 0 problems on the offline page and the Settings tile (iPhone), light and dark. 203 unit tests pass.
+
+**Next**
+- After pushing: confirm the first CI run is green on GitHub, and try Add to Home Screen on the user's phone.

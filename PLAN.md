@@ -126,7 +126,9 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 
 ### Stretch goals
 - [ ] Reminder emails: settings (how many days before, on/off) and a daily Vercel Cron route that emails upcoming renewals and trial ends with Resend, recorded in `reminders_sent` (moved from week 5)
-- [ ] Installable PWA (manifest + icons) and web push notifications
+- [x] Installable app (PWA): manifest, app icon, opens full screen, works offline, Install tile in Settings
+- [ ] Web push notifications (would need the installed app; could deliver the reminders instead of emails)
+- [x] Automatic checks (GitHub Actions): lint, formatting, type check, unit tests and build on every push
 - [ ] Invite friends via link so they can see their own share and mark it as paid
 - [ ] Payment links (Venmo/Cash App deep links) in "owes" reminders
 - [ ] Prices in multiple currencies

@@ -1,5 +1,7 @@
 # Sorz
 
+[![CI](https://github.com/Waleid23/sorz/actions/workflows/ci.yml/badge.svg)](https://github.com/Waleid23/sorz/actions/workflows/ci.yml)
+
 **A phone-first subscription tracker.** Keep every subscription and free trial in one place, see what you really spend each month and year, know what renews next, and split shared plans with friends without doing the math by hand.
 
 **Live app: [sorz-eight.vercel.app](https://sorz-eight.vercel.app)**. Sign up with an email and password, then confirm your email from the link Supabase sends.
@@ -26,6 +28,7 @@ Built as a five-week solo project (Artifact 5). [PLAN.md](PLAN.md) has the user 
 - **Shared plans**: split a subscription evenly or by custom amounts, see who owes you, and mark people paid. "Paid" lasts until the next charge, then they owe again automatically.
 - **Pause, cancel, duplicate, edit, delete**, with friendly checks on every form, toasts after saving, and 404 and error pages.
 - **Phone-first**: designed at 375px wide, 44px tap targets, bottom tabs, light and dark mode.
+- **Installable**: add it to your home screen and it opens full screen like an app, with its own icon. Pages you've opened work offline, and anything you do offline finishes when you're back online.
 
 ## How it's built
 
@@ -35,6 +38,7 @@ Built as a five-week solo project (Artifact 5). [PLAN.md](PLAN.md) has the user 
 | Styling | Tailwind CSS 4 |
 | Data and login | Supabase: Postgres, email + password auth, row-level security |
 | Hosting | Vercel, deployed on every push to `main` |
+| Checks | GitHub Actions: lint, formatting, type check, unit tests and build on every push |
 | Tests | Vitest (unit), a row-level security script against the real database, Playwright and axe for browser and accessibility checks |
 | Logos | [Simple Icons](https://simpleicons.org) (CC0), bundled with the app |
 
@@ -44,20 +48,30 @@ Some decisions worth knowing about:
 - **Dates are plain calendar days** ("2026-12-08"), never timestamps, so time zones and daylight saving can't shift a renewal. Renewals are counted from the saved billing date, so a bill on the 31st goes Jan 31 → Feb 28 (Feb 29 in a leap year) → Mar 31 instead of drifting ([`src/lib/renewals.ts`](src/lib/renewals.ts)).
 - **Money is split in whole cents** so the parts always add up to the price. On an even split you cover the leftover penny: $11.99 three ways is $3.99, $3.99 and $4.01 ([`src/lib/shared/split.ts`](src/lib/shared/split.ts)).
 - **Security lives in the database.** Every table has row-level security, so each user can only read and change their own rows, even if the app had a bug. The server re-checks the session in every Server Action, and only the public "publishable" Supabase key is used.
+- **Offline without leaking data.** A small service worker ([`public/sw.js`](public/sw.js)) saves app files and the pages you open, so the installed app opens without a connection. Saved pages contain your subscriptions, so they're deleted as soon as you log out. Data changes are never saved offline; Next's `useOffline` holds them and retries when the connection is back.
 - **Logos without tracking**: known services get their logo from a bundled set, and everything else gets a colored letter badge. Nothing is fetched from other sites, so no one learns what you subscribe to.
 
 ## Testing
 
 ```bash
-npm test            # 201 unit tests: date math (month-end, leap years), costs, splits, form checks
+npm test            # 203 unit tests: date math (month-end, leap years), costs, splits, form checks
 npm run test:rls    # 19 row-level security checks against the real Supabase project
 npm run lint
 npm run build
 ```
 
+GitHub Actions runs lint, the formatting check, the type check, the unit tests and the build on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). `test:rls` runs locally only, because it needs the real database and test users.
+
 `test:rls` logs in as two test users and a logged-out visitor, then tries to read, change, delete and create each other's subscriptions and shared plans. Every attempt must fail, and control checks confirm users *can* use their own data. It cleans up after itself.
 
 Each feature was also checked in a real browser at phone size in light and dark mode, and with axe (WCAG 2.2 AA) on every screen: 0 problems.
+
+## Install it on your phone
+
+- **iPhone (Safari):** open the live app, tap **Share**, then **Add to Home Screen**.
+- **Android (Chrome):** open the live app and tap **Install** in Settings, or choose **Install app** from the browser menu.
+
+Settings shows the right steps for your phone.
 
 ## Run it locally
 

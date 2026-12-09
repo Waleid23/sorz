@@ -15,6 +15,12 @@ describe("logged out", () => {
   it("lets the email confirmation link through", () => {
     expect(routeDecision("/auth/confirm", false)).toBeNull();
   });
+  it("lets the offline page through, so the service worker can save it", () => {
+    expect(routeDecision("/offline", false)).toBeNull();
+    expect(routeDecision("/offline/x", false)).toEqual({
+      redirectTo: "/login",
+    });
+  });
   it("doesn't treat look-alike paths as public", () => {
     expect(routeDecision("/login-help", false)).toEqual({
       redirectTo: "/login",
@@ -34,5 +40,8 @@ describe("logged in", () => {
   });
   it("still lets the email confirmation link through", () => {
     expect(routeDecision("/auth/confirm", true)).toBeNull();
+  });
+  it("lets the offline page through", () => {
+    expect(routeDecision("/offline", true)).toBeNull();
   });
 });

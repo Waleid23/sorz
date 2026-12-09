@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { BottomNav } from "@/components/bottom-nav";
+import { OfflineBanner } from "@/components/offline-banner";
 
 /**
  * App shell for the signed-in tabs: page content plus the fixed bottom nav.
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<BottomNav suspenseFallback />}>
         <BottomNav />
       </Suspense>
+      <OfflineBanner />
     </>
   );
 }

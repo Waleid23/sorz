@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ClearSavedPages } from "@/components/clear-saved-pages";
 
 /** Layout for login and sign-up: centered card, no bottom nav. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -10,6 +11,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         </p>
         {children}
       </div>
+      <ClearSavedPages />
     </main>
   );
 }

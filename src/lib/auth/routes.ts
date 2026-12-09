@@ -4,6 +4,9 @@ const AUTH_PAGES = ["/login", "/signup"];
 /** Paths anyone can open, logged in or not (e.g. the email confirmation link). */
 const OPEN_PREFIXES = ["/auth/"];
 
+/** Single pages anyone can open: the offline page the service worker saves. */
+const OPEN_PAGES = ["/offline"];
+
 const matches = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
@@ -18,6 +21,7 @@ export function routeDecision(
   loggedIn: boolean,
 ): RouteDecision {
   if (OPEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null;
+  if (OPEN_PAGES.includes(pathname)) return null;
 
   const isAuthPage = AUTH_PAGES.some((page) => matches(pathname, page));
   if (isAuthPage) return loggedIn ? { redirectTo: "/" } : null;
