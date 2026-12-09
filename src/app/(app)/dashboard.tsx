@@ -412,7 +412,7 @@ export async function Dashboard({
                 href={full ? "/" : "/?price=full"}
                 replace
                 scroll={false}
-                className="flex h-11 shrink-0 items-center rounded-xl bg-indigo-800 px-3.5 text-[13px] font-medium hover:bg-indigo-900 dark:bg-indigo-900 dark:hover:bg-indigo-950 focus-visible:outline-2 focus-visible:outline-white"
+                className="flex h-11 shrink-0 items-center rounded-xl bg-indigo-800 px-3.5 text-[13px] font-medium hover:bg-indigo-900 focus-visible:outline-2 focus-visible:outline-white dark:bg-indigo-900 dark:hover:bg-indigo-950"
               >
                 {full ? "Your share" : "Full price"}
               </Link>

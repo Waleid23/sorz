@@ -60,7 +60,11 @@ export async function saveSharedPlan(
     .eq("id", subscriptionId)
     .maybeSingle<{ price: number }>();
   if (subError) {
-    console.error("saveSharedPlan load failed:", subError.code, subError.message);
+    console.error(
+      "saveSharedPlan load failed:",
+      subError.code,
+      subError.message,
+    );
     return failed("Couldn't save. Please try again.");
   }
   if (!sub) return failed("This subscription no longer exists.");
@@ -80,18 +84,29 @@ export async function saveSharedPlan(
     .select("id")
     .single<{ id: string }>();
   if (planError) {
-    console.error("saveSharedPlan plan failed:", planError.code, planError.message);
+    console.error(
+      "saveSharedPlan plan failed:",
+      planError.code,
+      planError.message,
+    );
     return failed("Couldn't save. Please try again.");
   }
 
   const kept = members.filter((m) => m.id !== null);
-  let removal = supabase.from("plan_members").delete().eq("shared_plan_id", plan.id);
+  let removal = supabase
+    .from("plan_members")
+    .delete()
+    .eq("shared_plan_id", plan.id);
   if (kept.length > 0) {
     removal = removal.not("id", "in", `(${kept.map((m) => m.id).join(",")})`);
   }
   const { error: removeError } = await removal;
   if (removeError) {
-    console.error("saveSharedPlan remove failed:", removeError.code, removeError.message);
+    console.error(
+      "saveSharedPlan remove failed:",
+      removeError.code,
+      removeError.message,
+    );
     return failed("Couldn't save. Please try again.");
   }
 
@@ -126,7 +141,9 @@ export async function saveSharedPlan(
 }
 
 /** Stops sharing a subscription: deletes its plan and, with it, the members. */
-export async function stopSharing(subscriptionId: string): Promise<ActionResult> {
+export async function stopSharing(
+  subscriptionId: string,
+): Promise<ActionResult> {
   if (!isId(subscriptionId)) return { error: "This plan doesn't exist." };
   const { supabase } = await requireUser();
   const { error } = await supabase
@@ -174,7 +191,8 @@ export async function setMemberPaid(
       console.error("setMemberPaid load failed:", error.code, error.message);
       return { error: "Couldn't save that. Please try again." };
     }
-    if (!member?.plan) return { error: "This person is no longer on the plan." };
+    if (!member?.plan)
+      return { error: "This person is no longer on the plan." };
     changes = {
       status: "paid",
       paid_through_date: paidThroughDate(member.plan.sub, todayISO()),
@@ -192,7 +210,8 @@ export async function setMemberPaid(
     console.error("setMemberPaid failed:", error.code, error.message);
     return { error: "Couldn't save that. Please try again." };
   }
-  if (data.length === 0) return { error: "This person is no longer on the plan." };
+  if (data.length === 0)
+    return { error: "This person is no longer on the plan." };
   refresh();
   return {};
 }

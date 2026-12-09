@@ -16,7 +16,12 @@
  * they owe again.
  */
 
-import { addDays, nextRenewal, type ISODate, type Renewable } from "@/lib/renewals";
+import {
+  addDays,
+  nextRenewal,
+  type ISODate,
+  type Renewable,
+} from "@/lib/renewals";
 import { countsTowardTotals } from "@/lib/subscriptions/spending";
 import type { Subscription } from "@/lib/subscriptions/types";
 
@@ -121,9 +126,7 @@ export function whoOwesYou(
     }
   }
   debts.sort((a, b) => b.amount - a.amount);
-  const total = fromCents(
-    debts.reduce((sum, d) => sum + toCents(d.amount), 0),
-  );
+  const total = fromCents(debts.reduce((sum, d) => sum + toCents(d.amount), 0));
   return { debts, total };
 }
 

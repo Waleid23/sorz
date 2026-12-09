@@ -56,7 +56,8 @@ export function parseSharedPlan(
     }
     const name = input.names[i].trim();
     if (!name) errors[`name-${i}`] = "Enter their name.";
-    else if (name.length > 100) errors[`name-${i}`] = "Keep it under 100 characters.";
+    else if (name.length > 100)
+      errors[`name-${i}`] = "Keep it under 100 characters.";
 
     let share_amount: number | null = null;
     if (custom) {

@@ -57,13 +57,19 @@ const sumCents = (amounts: number[]) =>
 
 describe("splitPlan", () => {
   it("splits evenly between you and the members", () => {
-    const split = splitPlan(12, { split_type: "equal", members: [member(), member()] });
+    const split = splitPlan(12, {
+      split_type: "equal",
+      members: [member(), member()],
+    });
     expect(split.yours).toBe(4);
     expect(split.members.map((m) => m.share)).toEqual([4, 4]);
   });
 
   it("gives you the leftover pennies so the parts add up to the price", () => {
-    const split = splitPlan(11.99, { split_type: "equal", members: [member(), member()] });
+    const split = splitPlan(11.99, {
+      split_type: "equal",
+      members: [member(), member()],
+    });
     expect(split.members.map((m) => m.share)).toEqual([3.99, 3.99]);
     expect(split.yours).toBe(4.01);
   });
@@ -82,11 +88,14 @@ describe("splitPlan", () => {
     expect(sumCents([split.yours, ...split.members.map((m) => m.share)])).toBe(
       Math.round(price * 100),
     );
-    for (const { share } of split.members) expect(share).toBeLessThanOrEqual(split.yours);
+    for (const { share } of split.members)
+      expect(share).toBeLessThanOrEqual(split.yours);
   });
 
   it("with no members, you pay it all", () => {
-    expect(splitPlan(11.99, { split_type: "equal", members: [] }).yours).toBe(11.99);
+    expect(splitPlan(11.99, { split_type: "equal", members: [] }).yours).toBe(
+      11.99,
+    );
   });
 
   it("custom: members pay their amounts and you pay the rest", () => {
@@ -130,7 +139,12 @@ describe("isPaid", () => {
   });
 
   it("owes when marked as owing, whatever the date", () => {
-    expect(isPaid(member({ status: "owes", paid_through_date: "2027-01-01" }), TODAY)).toBe(false);
+    expect(
+      isPaid(
+        member({ status: "owes", paid_through_date: "2027-01-01" }),
+        TODAY,
+      ),
+    ).toBe(false);
   });
 
   it("paid with no date stays paid", () => {
@@ -140,23 +154,48 @@ describe("isPaid", () => {
 
 describe("paidThroughDate", () => {
   it("is the next charge", () => {
-    expect(paidThroughDate({ billing_cycle: "monthly", next_billing_date: "2026-12-15" }, TODAY)).toBe("2026-12-15");
+    expect(
+      paidThroughDate(
+        { billing_cycle: "monthly", next_billing_date: "2026-12-15" },
+        TODAY,
+      ),
+    ).toBe("2026-12-15");
   });
 
   it("paying on a renewal day covers until the renewal after", () => {
-    expect(paidThroughDate({ billing_cycle: "monthly", next_billing_date: "2026-12-08" }, TODAY)).toBe("2027-01-08");
+    expect(
+      paidThroughDate(
+        { billing_cycle: "monthly", next_billing_date: "2026-12-08" },
+        TODAY,
+      ),
+    ).toBe("2027-01-08");
   });
 
   it("rolls forward from an old billing date", () => {
-    expect(paidThroughDate({ billing_cycle: "monthly", next_billing_date: "2026-01-31" }, "2027-02-10")).toBe("2027-02-28");
+    expect(
+      paidThroughDate(
+        { billing_cycle: "monthly", next_billing_date: "2026-01-31" },
+        "2027-02-10",
+      ),
+    ).toBe("2027-02-28");
   });
 
   it("handles leap years on yearly plans", () => {
-    expect(paidThroughDate({ billing_cycle: "yearly", next_billing_date: "2024-02-29" }, "2027-12-01")).toBe("2028-02-29");
+    expect(
+      paidThroughDate(
+        { billing_cycle: "yearly", next_billing_date: "2024-02-29" },
+        "2027-12-01",
+      ),
+    ).toBe("2028-02-29");
   });
 
   it("seasonal plans renew yearly", () => {
-    expect(paidThroughDate({ billing_cycle: "seasonal", next_billing_date: "2026-10-01" }, TODAY)).toBe("2027-10-01");
+    expect(
+      paidThroughDate(
+        { billing_cycle: "seasonal", next_billing_date: "2026-10-01" },
+        TODAY,
+      ),
+    ).toBe("2027-10-01");
   });
 });
 
@@ -165,7 +204,11 @@ describe("whoOwesYou", () => {
     const crunchy = sub();
     const spotify = sub({ name: "Spotify", price: 16.99 });
     const jordan = member({ name: "Jordan" });
-    const sam = member({ name: "Sam", status: "paid", paid_through_date: "2026-12-15" });
+    const sam = member({
+      name: "Sam",
+      status: "paid",
+      paid_through_date: "2026-12-15",
+    });
     const alex = member({ name: "Alex", share_amount: 8 });
     const { debts, total } = whoOwesYou(
       [crunchy, spotify],
@@ -188,20 +231,33 @@ describe("whoOwesYou", () => {
   it("skips paused and cancelled plans and free trials before the first charge", () => {
     const paused = sub({ status: "paused" });
     const cancelled = sub({ status: "cancelled" });
-    const trial = sub({ is_trial: true, trial_end_date: "2026-12-20", next_billing_date: "2026-12-20" });
+    const trial = sub({
+      is_trial: true,
+      trial_end_date: "2026-12-20",
+      next_billing_date: "2026-12-20",
+    });
     const plans = [paused, cancelled, trial].map((s) => plan(s, [member()]));
-    expect(whoOwesYou([paused, cancelled, trial], plans, TODAY)).toEqual({ debts: [], total: 0 });
+    expect(whoOwesYou([paused, cancelled, trial], plans, TODAY)).toEqual({
+      debts: [],
+      total: 0,
+    });
   });
 
   it("skips members whose share is $0", () => {
     const s = sub();
-    expect(whoOwesYou([s], [plan(s, [member({ share_amount: 0 })], "custom")], TODAY).debts).toEqual([]);
+    expect(
+      whoOwesYou([s], [plan(s, [member({ share_amount: 0 })], "custom")], TODAY)
+        .debts,
+    ).toEqual([]);
   });
 
   it("adds totals in cents", () => {
     const a = sub({ price: 0.2 });
     const b = sub({ price: 0.2 });
-    const plans = [plan(a, [member({ share_amount: 0.1 })], "custom"), plan(b, [member({ share_amount: 0.2 })], "custom")];
+    const plans = [
+      plan(a, [member({ share_amount: 0.1 })], "custom"),
+      plan(b, [member({ share_amount: 0.2 })], "custom"),
+    ];
     expect(whoOwesYou([a, b], plans, TODAY).total).toBe(0.3);
   });
 });
@@ -210,7 +266,10 @@ describe("withYourShare", () => {
   it("replaces a shared subscription's price with your part", () => {
     const shared = sub();
     const solo = sub({ name: "Netflix", price: 15.49 });
-    const result = withYourShare([shared, solo], [plan(shared, [member(), member()])]);
+    const result = withYourShare(
+      [shared, solo],
+      [plan(shared, [member(), member()])],
+    );
     expect(result.map((s) => s.price)).toEqual([4.01, 15.49]);
     expect(shared.price).toBe(11.99); // doesn't change the original
   });
@@ -223,7 +282,10 @@ describe("withYourShare", () => {
       season_end_month: 6,
       next_billing_date: "2026-10-01",
     });
-    const [mine] = withYourShare([nba], [plan(nba, [member({ share_amount: 54.99 })], "custom")]);
+    const [mine] = withYourShare(
+      [nba],
+      [plan(nba, [member({ share_amount: 54.99 })], "custom")],
+    );
     expect(mine.price).toBe(55);
     expect(toMonthly(mine, 12)).toBeCloseTo(55 / 9);
   });

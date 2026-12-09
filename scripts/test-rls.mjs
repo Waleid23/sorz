@@ -217,13 +217,15 @@ try {
       .insert({ subscription_id: aRow.id })
       .select("id")
       .single();
-    if (planErr) throw new Error(`A couldn't share their test row: ${planErr.message}`);
+    if (planErr)
+      throw new Error(`A couldn't share their test row: ${planErr.message}`);
     const { data: member, error: memberErr } = await a.client
       .from("plan_members")
       .insert({ shared_plan_id: plan.id, name: NAME })
       .select("id")
       .single();
-    if (memberErr) throw new Error(`A couldn't add a member: ${memberErr.message}`);
+    if (memberErr)
+      throw new Error(`A couldn't add a member: ${memberErr.message}`);
     const { data: own } = await a.client
       .from("plan_members")
       .select("id")
