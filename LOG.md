@@ -653,3 +653,11 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 ## 2026-12-08: Installed on a phone
 
 - The first GitHub Actions run passed, and the user added Sorz to their phone's home screen from the live app: it works. The project is done for now; anything more comes from the stretch goals in PLAN.md.
+
+## 2026-12-16: Demo video
+
+**Done**
+- `demo/` makes the 1–2 minute demo video for the class assignment. `record.mjs` uses Playwright to walk through the live site at phone size (log in, Home with the share/full price switch, Subs, adding a subscription with presets and a seasonal plan, Calendar, Shared with mark paid and undo, the split editor, dark mode, Settings), with a dot showing each tap. It saves the recording and each caption's start time. `build.mjs` uses ffmpeg to put the phone beside the captions on a 1920×1080 frame (captions burned in from the same script), trims the blank page at the start, and checks the length with ffprobe, failing outside 60–120 seconds.
+- Result: `demo/sorz-demo.mp4`, 101.3 seconds, 2.5 MB. Linked from the README and the Artifact 5 card.
+- ffmpeg and ffprobe come from npm packages (`ffmpeg-static`, `ffprobe-static`) in `demo/package.json`, so nothing is installed system-wide and CI is unaffected. Playwright's own recorder encoder downloads on `npm install`.
+- The test account's data is unchanged: the paid mark is undone (also on failure), and forms are never saved.

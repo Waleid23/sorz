@@ -4,7 +4,7 @@
 
 **A phone-first subscription tracker.** Keep every subscription and free trial in one place, see what you really spend each month and year, know what renews next, and split shared plans with friends without doing the math by hand.
 
-**Live app: [sorz-eight.vercel.app](https://sorz-eight.vercel.app)**. Sign up with an email and password, then confirm your email from the link Supabase sends.
+**Live app: [sorz-eight.vercel.app](https://sorz-eight.vercel.app)** · **[Demo video](demo/sorz-demo.mp4)** (101 seconds, made by the scripts in [`demo/`](demo/)). Sign up with an email and password, then confirm your email from the link Supabase sends.
 
 Built as a five-week solo project (Artifact 5). [PLAN.md](PLAN.md) has the user research, requirements and task list; [LOG.md](LOG.md) is the week-by-week build log.
 
