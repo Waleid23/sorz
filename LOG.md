@@ -1,8 +1,7 @@
 # Sorz — Dev Log
 
-Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, weeks 3–5 core work. PLAN.md's task lists used to be named "Week 6"–"Week 9"; on 2026-11-26 they were renamed to match. Older entries below still use the old names: Week 6 = Weeks 2–3 (setup and scaffold), Week 7 = Week 3, Week 8 = Week 4, Week 9 = Week 5.
 
-## 2026-11-14: Planning (week 1 of 5)
+## 2026-11-14: Planning
 
 **Done**
 - Defined the project: Sorz, a phone-first subscription and free-trial tracker with spending totals, renewal reminders, and shared-plan splitting.
@@ -14,7 +13,7 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
   - reminders, because someone forgot about DashPass
   - shared plans with automatic splits, because Crunchyroll is split by hand today
 - Chose a stack: Next.js + TypeScript + Tailwind, Supabase (Postgres + Auth + RLS), Vercel, Resend + Vercel Cron for reminders. All have free tiers.
-- Created PLAN.md (idea, users, data model, Weeks 6–9 tasks, stretch goals), CLAUDE.md, and this log.
+- Created PLAN.md (idea, users, data model, milestone tasks, stretch goals), CLAUDE.md, and this log.
 
 **Decisions**
 - Supabase over Firebase: the data is relational (subscriptions → shared plans → members → who owes what).
@@ -22,15 +21,15 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
 - Seasonal billing is stored as start and end months, so off-season months count as $0.
 
 **Next**
-- Week 6: scaffold the Next.js app, create the Supabase project, deploy to Vercel on day one, write the schema and RLS migrations, and add the cost-normalization helper with tests.
+- Setup: scaffold the Next.js app, create the Supabase project, deploy to Vercel on day one, write the schema and RLS migrations, and add the cost-normalization helper with tests.
 
-## 2026-11-21: Scaffold (week 2 of 5)
+## 2026-11-21: Scaffold
 
 **Done**
 - Scaffolded Next.js 16.4.6 (App Router, TypeScript, Tailwind v4, ESLint, `src/` directory, `@/*` import alias) into the repo root. It was generated in a temp folder and moved in so PLAN.md, CLAUDE.md, LOG.md, and README.md stayed untouched.
 - `.gitignore` now uses the Next.js defaults plus an explicit `.env*.local` line (`.DS_Store` is still ignored).
 - Added Prettier with `prettier-plugin-tailwindcss` (sorts Tailwind classes) and `eslint-config-prettier` (so ESLint and Prettier don't fight). New scripts: `npm run format` and `npm run format:check`. Markdown files are excluded so the planning docs aren't reformatted.
-- `npm run lint`, `npm run format:check`, and `npm run build` all pass. Ticked the first Week 6 task in PLAN.md.
+- `npm run lint`, `npm run format:check`, and `npm run build` all pass. Ticked the first setup task in PLAN.md.
 
 **Decisions**
 - Kept the existing README.md instead of the create-next-app boilerplate.
@@ -40,7 +39,7 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
 **Next**
 - Create the Supabase project and env vars, then deploy to Vercel.
 
-## 2026-11-21: Rename to Sorz (week 2 of 5)
+## 2026-11-21: Rename to Sorz
 
 **Done**
 - Renamed the project from SubTrack to Sorz. The GitHub repo is now github.com/Waleid23/sorz, and the local git remote points to it.
@@ -50,7 +49,7 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
 - Rename the local project folder (done by hand).
 - Create the Supabase project and env vars, then deploy to Vercel.
 
-## 2026-11-21: Connect Supabase (week 2 of 5)
+## 2026-11-21: Connect Supabase
 
 **Done**
 - Installed `@supabase/supabase-js` (2.119.2) and `@supabase/ssr` (0.12.7).
@@ -63,19 +62,19 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
 - Used the new publishable key, not the legacy anon key. The service-role/secret key is not used anywhere yet.
 - The proxy uses `supabase.auth.getClaims()` (verifies the JWT) rather than `getSession()`, and forwards the cache-control headers `@supabase/ssr` provides so CDNs don't cache auth cookies.
 - The proxy skips Supabase when the env vars are empty, so the app still runs before they're filled in.
-- No login redirect yet; that's the "protect routes" task later in Week 7.
+- No login redirect yet; that's the "protect routes" task later.
 
 **Next**
 - Fill in `.env.local`, then add the same two vars in Vercel.
 - Login/sign-up pages, then route protection in the proxy.
 
-## 2026-11-21: Env vars and first Vercel deploy (week 2 of 5)
+## 2026-11-21: Env vars and first Vercel deploy
 
 **Done**
 - Filled in `.env.local` with the Supabase project URL and publishable key; checked the format and confirmed the Supabase auth API accepts the key (HTTP 200).
 - Imported the GitHub repo into Vercel, added `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the project's environment variables, and redeployed.
 - Live at https://sorz-eight.vercel.app (returns 200 with the "Sorz" title).
-- Ticked the Week 6 "Supabase project + env vars" and "Deploy to Vercel" tasks in PLAN.md.
+- Ticked the "Supabase project + env vars" and "Deploy to Vercel" tasks in PLAN.md.
 
 **Decisions**
 - Skipped Vercel's optional Supabase integration: the Supabase project already exists, and the integration would add its own env vars (possibly including the service-role key) that the app doesn't use.
@@ -84,22 +83,22 @@ Weeks are counted as the five-week moonshot: week 1 planning, week 2 setup, week
 - Database schema as SQL migrations, with RLS on every table.
 - Phone app shell, seed data, and `toMonthly` / `toYearly` with Vitest tests.
 
-## 2026-11-21: Week 2 of 5 wrap-up
+## 2026-11-21: Wrap-up
 
-**Done this week**
+**Done**
 - Scaffolded the Next.js app (TypeScript, Tailwind, ESLint, Prettier).
 - Renamed the project to Sorz.
 - Connected Supabase: client helpers, session-refresh proxy, `.env.local` and `.env.example`.
 - Added the env vars in Vercel and deployed: https://sorz-eight.vercel.app
 
-Week 2 is done. The goal was to get the project set up, and it is.
+Setup is done. The goal was to get the project set up, and it is.
 
-**Next (week 3)**
+**Next**
 - Database schema with RLS on every table.
 - Phone app shell, seed data, and `toMonthly` / `toYearly` with tests.
 - Then login and the subscription form.
 
-## 2026-11-26: Database schema and RLS (week 3 of 5)
+## 2026-11-26: Database schema and RLS
 
 **Done**
 - Added `supabase/migrations/20261126000000_initial_schema.sql`: `profiles`, `subscriptions`, `shared_plans`, `plan_members`, `reminders_sent`, following PLAN.md's data model.
@@ -113,16 +112,16 @@ Week 2 is done. The goal was to get the project set up, and it is.
 - Seasonal plans store the whole season's price; `season_start_month > season_end_month` means the season wraps the year end (Oct–Jun). Season months are required for seasonal plans and rejected otherwise.
 - `user_id` / `owner_id` default to `auth.uid()`, so the app doesn't have to send them.
 - `reminders_sent` has no insert policy: only the server-side cron (service role) writes to it. A unique key on (subscription, kind, date) stops duplicate reminders.
-- No profile-on-signup trigger yet; that's the Week 7 task.
+- No profile-on-signup trigger yet; that's a later task.
 
 **Next**
 - Apply the migration in the Supabase dashboard (SQL Editor).
 - Phone app shell, seed data, and `toMonthly` / `toYearly` with Vitest tests.
 
-## 2026-11-26: Phone app shell (week 3 of 5)
+## 2026-11-26: Phone app shell
 
 **Done**
-- Moved the tab pages into a `src/app/(app)/` route group with its own layout, so the login page (week 7) can live outside it without the nav.
+- Moved the tab pages into a `src/app/(app)/` route group with its own layout, so the login page can live outside it without the nav.
 - `BottomNav` (client component): Home, Subs, Calendar, Shared, Settings with inline SVG icons; the active tab is highlighted and gets `aria-current="page"`. Each tab is 75×56px at 375px wide (target ≥ 44px).
 - `PageHeader` (sticky title bar) and a `Placeholder` body; placeholder pages at `/`, `/subs`, `/calendar`, `/shared`, `/settings`.
 - Root layout: `viewport-fit=cover` plus safe-area padding on the header and nav (iPhone notch and home indicator), and a light/dark `theme-color`.
@@ -137,7 +136,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Seed data, then `toMonthly` / `toYearly` with Vitest tests.
 
-## 2026-11-26: Seed data (week 3 of 5)
+## 2026-11-26: Seed data
 
 **Done**
 - Added `supabase/seed.sql`: Person 1 (Hulu, Netflix, seasonal NBA League Pass, DashPass, Crunchyroll shared with two friends) and Person 2 (yearly Prime, a Game Pass trial ending in 2 days, three Twitch subs with labels, iCloud+, Spotify). 12 subscriptions, one shared plan, two members, two profiles.
@@ -151,13 +150,13 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - `toMonthly` / `toYearly` with Vitest tests.
 
-## 2026-11-26: Cost normalization (week 3 of 5)
+## 2026-11-26: Cost normalization
 
 **Done**
 - `src/lib/costs.ts`: `toMonthly(sub, month)`, `toYearly(sub)`, plus `seasonLength` and `isInSeason`.
 - Installed Vitest 5 (`npm test`, `npm run test:watch`; config in `vitest.config.mts`). Bumped `@types/node` from 20 to 24 to match the Node 24 runtime, which Vitest 5 requires.
 - 16 tests in `src/lib/costs.test.ts`: every cycle, seasons that wrap the year end (Oct–Jun) and ones that don't, one-month and twelve-month seasons, a season's months adding back up to its price, bad or missing months, and a multi-sub total (three Twitch subs + Prime). Breaking the season-length formula makes 3 tests fail.
-- That finishes the Week 6 (scaffold) list in PLAN.md.
+- That finishes the setup and scaffold list in PLAN.md.
 
 **Decisions**
 - `toMonthly` takes the calendar month, because a seasonal plan's monthly cost depends on it: in season it's price ÷ season length, off season it's 0. For monthly and yearly plans the month doesn't change the result.
@@ -166,9 +165,9 @@ Week 2 is done. The goal was to get the project set up, and it is.
 - Helpers throw on bad input (missing season months, month outside 1–12) instead of silently returning 0.
 
 **Next**
-- Week 7 list: sign up / log in / log out, then protect routes.
+- Accounts list: sign up / log in / log out, then protect routes.
 
-## 2026-11-26: Sign up, log in, log out (week 3 of 5)
+## 2026-11-26: Sign up, log in, log out
 
 **Done**
 - `/login` and `/signup` pages in a `(auth)` route group (centered card, no bottom nav). Inputs are 48px tall with 16px text so iOS Safari doesn't zoom; email keyboard and password-manager autocomplete hints.
@@ -188,7 +187,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 - Protect routes: redirect logged-out users to `/login` in the proxy.
 - Create a profile row when a user signs up.
 
-## 2026-11-26: Protect routes (week 3 of 5)
+## 2026-11-26: Protect routes
 
 **Done**
 - `src/lib/auth/routes.ts`: `routeDecision(pathname, loggedIn)`. Logged out: every app page goes to `/login`; `/login`, `/signup` and `/auth/*` are let through. Logged in: `/login` and `/signup` go to `/`. 7 new tests (29 total), including look-alike paths such as `/login-help` and `/authx` staying protected.
@@ -203,7 +202,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Create a profile row when a user signs up.
 
-## 2026-11-26: Profile row on sign-up (week 3 of 5)
+## 2026-11-26: Profile row on sign-up
 
 **Done**
 - Migration `20261126010000_create_profile_on_signup.sql`: an `after insert` trigger on `auth.users` calls `public.handle_new_user()`, which inserts a `profiles` row (defaults: USD, 3 reminder days, no display name). It also backfills profiles for existing accounts without overwriting the seeded display names.
@@ -216,7 +215,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - "Add subscription" form: name, price, cycle, next billing date, category.
 
-## 2026-11-26: "Add subscription" form (week 3 of 5)
+## 2026-11-26: "Add subscription" form
 
 **Done**
 - `/subs/new` with fields for service name, price (`$9.99` and `1,200` accepted; decimal keypad), billed monthly/yearly (two big radio buttons), next billing date (native date picker), and category (all 8). The Subs tab has an "Add subscription" button and shows "Subscription saved." after a save. `PageHeader` gained an optional back arrow.
@@ -233,7 +232,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Seasonal fields, the trial toggle, then the subscription list grouped by category.
 
-## 2026-11-26: Subscription list grouped by category (week 3 of 5)
+## 2026-11-26: Subscription list grouped by category
 
 **Done**
 - The Subs tab lists the user's subscriptions grouped by category, in the fixed category order, each with an emoji icon on a tinted circle, a count, and a monthly subtotal. Rows show name, label, Trial / Paused / Cancelled badges, "Renews Dec 8" (or "Trial ends ..."), and price with "/mo", "/yr" or "/season". There's an empty state, an error message, and a loading skeleton; the list streams in behind `<Suspense>` while the rest of the page is prerendered.
@@ -250,7 +249,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Seasonal fields in the form, then the free-trial toggle.
 
-## 2026-11-26: Seasonal fields in the form (week 3 of 5)
+## 2026-11-26: Seasonal fields in the form
 
 **Done**
 - "Seasonal" joined Monthly and Yearly in the add form. Choosing it shows "Season starts" / "Season ends" month pickers, relabels the price "Price for the season" (with a hint), and adds a hint to the billing date. The pickers aren't rendered, or submitted, for other cycles.
@@ -267,7 +266,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Free-trial toggle with a trial end date.
 
-## 2026-11-26: Free-trial toggle (week 3 of 5)
+## 2026-11-26: Free-trial toggle
 
 **Done**
 - Moved the project out of iCloud's Desktop folder to `~/Projects/sorz`, so no more " 2" duplicate files. Git, `.env.local`, and all tests came across fine. Updated the Status section in CLAUDE.md, which still said sign-up was next.
@@ -277,8 +276,8 @@ Week 2 is done. The goal was to get the project set up, and it is.
 
 **Decisions**
 - One date for trials instead of two: the first charge is the day the trial ends, so asking for both would invite mismatches.
-- Trial end dates in the past are allowed (same 2000–2100 range as other dates), so an old trial can be entered after the fact. Week 8's trial actions handle converting or cancelling.
-- Trials still count toward category subtotals at their after-trial price. Whether a trial should count before it converts is left for the Week 8 dashboard and trials work.
+- Trial end dates in the past are allowed (same 2000–2100 range as other dates), so an old trial can be entered after the fact. The trial actions (a later task) handle converting or cancelling.
+- Trials still count toward category subtotals at their after-trial price. Whether a trial should count before it converts is left for the dashboard and trials work.
 
 **Noticed**
 - In dark mode, the native date picker's calendar icon is dark on a dark background (both date fields, not new). A `color-scheme: dark` on the inputs would fix it during polish.
@@ -286,7 +285,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Edit and delete a subscription; mark it as cancelled or paused.
 
-## 2026-11-26: Edit, delete, pause, and cancel (week 3 of 5)
+## 2026-11-26: Edit, delete, pause, and cancel
 
 **Done**
 - Rows in the Subs list are now links (with a chevron) to `/subs/[id]`, an edit page that reuses the add form filled in with the saved values. The edit form adds a Status choice (Active / Paused / Cancelled) with a note that paused and cancelled subs don't count toward spending.
@@ -306,7 +305,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - "Duplicate" action and an optional label field (multiple Twitch subs).
 
-## 2026-11-26: Label field and Duplicate (week 3 of 5)
+## 2026-11-26: Label field and Duplicate
 
 **Done**
 - Pushed the trial toggle and edit/delete commits; Vercel deploys from `main`.
@@ -326,7 +325,7 @@ Week 2 is done. The goal was to get the project set up, and it is.
 **Next**
 - Quick-add presets for common services, then the zod validation, empty and loading states pass.
 
-## 2026-11-26: Quick-add presets (week 3 of 5)
+## 2026-11-26: Quick-add presets
 
 **Done**
 - Pushed the label/Duplicate commit.
@@ -340,9 +339,9 @@ Week 2 is done. The goal was to get the project set up, and it is.
 - Prime defaults to yearly; it can be switched to monthly in the form.
 
 **Next**
-- Last Week 7 task: the zod validation, empty and loading states check (mostly in place already).
+- Last accounts and subscriptions task: the zod validation, empty and loading states check (mostly in place already).
 
-## 2026-11-26: Validation, empty and loading states (week 3 of 5)
+## 2026-11-26: Validation, empty and loading states
 
 **Done**
 - Pushed the presets commit.
@@ -350,35 +349,34 @@ Week 2 is done. The goal was to get the project set up, and it is.
   - Sign-up validation was hand-written and had no upper password limit, so a password over 72 bytes (Supabase's bcrypt limit) got "Something went wrong." It now uses zod (`z.email()`, 8+ characters, at most 72 bytes) and says "Password must be 72 characters or fewer." 2 new tests (79 total), including emoji passwords (4 bytes each).
   - On a phone, tapping Save at the bottom of the subscription form could put the error off screen (e.g. on Service at the top), so nothing seemed to happen. After a failed save the form now focuses and scrolls to the first field with a problem.
 - Tested with Playwright at 375×667: a 73-character sign-up password shows the new message (no account created); an empty form saved from the bottom jumps to Service; a form missing only the date jumps to the date. Re-ran the trial, edit, duplicate and presets tests (all pass).
-- That finishes the Week 7 list. Updated CLAUDE.md's status.
+- That finishes the accounts and subscriptions list. Updated CLAUDE.md's status.
 
 **Noticed**
 - A one-off hydration warning in a test run came from Playwright hiding the text cursor for a screenshot before React hydrated (it adds `caret-color: transparent`), not from the app. Screenshots in the tests now use `caret: "initial"`; three clean re-runs.
 
 **Decisions**
-- Error boundaries (`error.tsx`) and the 404 page stay with the Week 9 "error handling and toasts; 404 page" task.
+- Error boundaries (`error.tsx`) and the 404 page stay with the later "error handling and toasts; 404 page" task.
 
 **Next**
-- Week 4 list, starting with the renewal date math (moving past dates forward by cycle, skipping off-season months) and its tests, since the dashboard, calendar and "upcoming" list all depend on it.
+- Dashboard list, starting with the renewal date math (moving past dates forward by cycle, skipping off-season months) and its tests, since the dashboard, calendar and "upcoming" list all depend on it.
 
-## 2026-11-26: Week 3 of 5 wrap-up
+## 2026-11-26: Wrap-up
 
-**Done this week**
+**Done**
 - Database schema with RLS, seed data, phone app shell, `toMonthly` / `toYearly`.
 - Email + password accounts, route protection, profile on sign-up.
 - Subscriptions: add (presets, monthly / yearly / seasonal, free trial, label), list by category, edit, duplicate, pause / cancel, delete. 79 unit tests.
 - Moved the project out of iCloud to `~/Projects/sorz`.
-- Renamed PLAN.md's task lists to the five-week schedule (Weeks 2–3, 3, 4, 5).
 
-Week 3 is done: 21 of 37 core tasks (about 57%).
+Accounts and subscriptions are done: 21 of 37 core tasks (about 57%).
 
-**Next (week 4)**
+**Next**
 - Renewal date math with tests (month-end, leap years, off-season), then the dashboard totals, category chart, "upcoming in 7 days", calendar view, and trials section.
 
 
-## 2026-11-26: Repeatable row-level security test (week 3 of 5)
+## 2026-11-26: Repeatable row-level security test
 
-Feedback asked how row-level security (RLS) on subscriptions is tested. The earlier PGlite check (34 checks, see the schema entry) ran from a temporary folder and was never committed, so it couldn't be re-run or shown. Replaced it with a test that lives in the repo and runs against the real database.
+Row-level security (RLS) on subscriptions needed a test that could be re-run. The earlier PGlite check (34 checks, see the schema entry) ran from a temporary folder and was never committed, so it couldn't be re-run or shown. Replaced it with a test that lives in the repo and runs against the real database.
 
 **How the test works** (`scripts/test-rls.mjs`, run with `npm run test:rls`)
 - Logs in as two test users through the same public API the app uses (publishable key, no admin key): A = person1, B = person2, plus a logged-out client. Both logins come from `.env.local`.
@@ -402,9 +400,9 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 - Added `TEST_USER2_EMAIL` / `TEST_USER2_PASSWORD` to `.env.local` (gitignored) and blank test-account lines to `.env.example`.
 
 **Next**
-- Week 4 list, starting with renewal date math. When shared plans are built (week 5), extend the RLS test to `shared_plans` and `plan_members`.
+- Dashboard list, starting with renewal date math. When shared plans are built, extend the RLS test to `shared_plans` and `plan_members`.
 
-## 2026-12-06: Renewal date math (week 4 of 5)
+## 2026-12-06: Renewal date math
 
 **Done**
 - `src/lib/renewals.ts`: `nextRenewal(sub, today)`, `renewalsBetween(sub, from, to)` (for the calendar and "upcoming" list), `addMonths`, `daysBetween`, `daysInMonth`, `isLeapYear`, and `todayISO()`.
@@ -421,12 +419,12 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 
 **Problem: Supabase paused the project**
 - After 10 days with no activity (Nov 26 → Dec 6), the free-tier project was paused and its address stopped resolving, so the live site couldn't log in or load data. Restored by hand in the Supabase dashboard; data and test users were intact (`npm run test:rls` passed).
-- The week 5 daily cron will keep it active. Until then it can pause again after about a week of no use, so check before demos.
+- It can pause again after about a week of no use, so check the live site if it hasn't been used for a while.
 
 **Next**
 - Dashboard: monthly and yearly totals, then spending by category and "upcoming in the next 7 days".
 
-## 2026-12-06: Dashboard totals (week 4 of 5)
+## 2026-12-06: Dashboard totals
 
 **Done**
 - Home tab: a "Spending in December" card with the monthly total, the yearly total, and how many subscriptions count. If any free trials are running it adds "+$19.99/mo once your free trial ends" (or "once your 2 free trials end"). Empty state with an "Add your first subscription" button, a loading skeleton, and an error message.
@@ -443,7 +441,7 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 **Next**
 - Spending by category chart, then "Upcoming in the next 7 days".
 
-## 2026-12-06: Spending by category (week 4 of 5)
+## 2026-12-06: Spending by category
 
 **Done**
 - "By category · this month" card under the dashboard totals: ranked horizontal bars, largest first, one per category that costs something this month. Each row prints the category, amount and share (e.g. "Streaming $37.47 63%"), so it reads as a list too and needs no hover; bars are scaled to the largest category.
@@ -458,7 +456,7 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 **Next**
 - "Upcoming in the next 7 days" on the dashboard.
 
-## 2026-12-06: Upcoming in the next 7 days (week 4 of 5)
+## 2026-12-06: Upcoming in the next 7 days
 
 **Done**
 - "Coming up · next 7 days" card on the dashboard, between the totals and the category chart. Each row shows the name and label, when ("Today", "Tomorrow", "Tue, Dec 8"), and the amount actually charged with its cycle ("$15.49/mo", "$109.99/season"). A free trial's end shows in amber as "Free trial ends Tue, Dec 8". Rows are 60px tall and open the subscription's edit page. Empty state: "Nothing renews in the next 7 days."
@@ -477,7 +475,7 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 **Next**
 - Calendar view, then the trials section and trial actions.
 
-## 2026-12-06: Calendar view (week 4 of 5)
+## 2026-12-06: Calendar view
 
 **Done**
 - Calendar tab: a Sunday-first month grid with up to three dots per renewal day (amber for a free trial ending, then "+"), previous/next month arrows (44px), the month's renewal count, and "Back to today" when viewing another month. Past days are dimmed; today has a ring. Tapping a day lists what renews (name, label, "Renews" or "Free trial ends", amount); rows open the subscription. Today is selected to start; other months start on their first renewal day.
@@ -493,14 +491,14 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 **Next**
 - Trials section (days left, under-3-days highlighted), then "Convert trial to paid" / "Cancelled before charge".
 
-## 2026-12-06: Free trials section and actions (week 4 of 5)
+## 2026-12-06: Free trials section and actions
 
 **Done**
 - "Free trials" card on the dashboard, under the totals, shown when any trial needs a decision. Each trial shows days left ("9 days left", "Ends tomorrow", "Ends today") and its price afterwards ("then $19.99/mo"). Trials ending in under 3 days are highlighted in amber with a warning sign. Trials whose end date passed without a decision show "Ended Nov 28. Did you keep it?" (person2's Game Pass).
 - Two buttons per trial (44px): "Keep it" converts it to paid (`is_trial` false, end date cleared, next billing date kept) so it counts toward spending; "I cancelled it" marks it cancelled before the charge so it never counts. Each has a screen-reader description of what it does. The `resolveTrial` Server Action re-checks the session and id, only updates rows that are still active trials (a double tap is harmless), and calls `refresh()` so the dashboard updates in place.
 - `trialsNeedingAttention(subs, today)` (`src/lib/subscriptions/trials.ts`). 4 new tests (132 total): days left and the under-3-days flag (0, 1, 2 flagged; 3 not), ended trials sorted first, leap-day counting, non-trials and paused/cancelled trials left out.
 - Tested with Playwright at 375px, light and dark: person2 sees Game Pass as ended and asking; with two temporary trials on person1 (ending tomorrow at $10, in 9 days at $7), only the first is highlighted, "Keep it" moves the total from $59.68 to $69.68 (6 subscriptions) and the database shows it converted, then "I cancelled it" removes the second without changing the total, and the card disappears. No console errors. Temporary rows deleted. `npm run test:rls` still passes.
-- That finishes the Week 4 list. Updated CLAUDE.md's status.
+- That finishes the dashboard, calendar and trials list. Updated CLAUDE.md's status.
 
 **Decisions**
 - Button labels are "Keep it" and "I cancelled it" (the PLAN.md wording, "Convert trial to paid" / "Cancelled before charge", is in their screen-reader descriptions); the longer labels don't fit two buttons side by side at 375px.
@@ -508,37 +506,37 @@ Feedback asked how row-level security (RLS) on subscriptions is tested. The earl
 - A cancelled trial stays marked as a trial, so its history shows it never turned paid.
 
 **Next**
-- Week 5 list: shared plans and splits, reminder settings and the daily reminder email (Resend + Vercel Cron), then polish.
+- Shared plans list: shared plans and splits, reminder settings and the daily reminder email (Resend + Vercel Cron), then polish.
 
-## 2026-12-06: Week 4 of 5 wrap-up
+## 2026-12-06: Wrap-up
 
-**Done this week**
+**Done**
 - Renewal date math with tests (month-end, leap years, year-end, daylight saving, seasonal); the Subs list shows real next renewals.
 - Home dashboard: monthly and yearly totals, free trials with Keep it / I cancelled it, coming up in the next 7 days, spending by category.
 - Calendar tab: month grid with renewal dots; tap a day to see what renews.
-- Repeatable row-level security test (`npm run test:rls`), written up in both logs after feedback.
+- Repeatable row-level security test (`npm run test:rls`).
 - 132 unit tests.
 
-Week 4 is done: 29 of 37 core tasks (about 78%).
+The dashboard, calendar and trials are done: 29 of 37 core tasks (about 78%).
 
-**Before show and tell**
-- Supabase pauses the free project after about a week of no use (it happened Nov 26 → Dec 6). Open the live site the day before to check it still loads data; restore it in the Supabase dashboard if not.
-- person2's Game Pass trial is waiting on a decision; a good live demo of the trials card (the change is permanent).
+**Reminders**
+- Supabase pauses the free project after about a week of no use (it happened Nov 26 → Dec 6). Open the live site now and then to check it still loads data; restore it in the Supabase dashboard if not.
+- person2's Game Pass trial is waiting on a decision; useful for trying the trials card (the change is permanent).
 
-**Next (week 5)**
+**Next**
 - Create a free Resend account (needed for reminder emails).
 - Shared plans and splits, reminder settings and the daily reminder email (Vercel Cron + Resend), then polish: accessibility, real-phone checks, error handling and a 404 page, README with screenshots.
 
-## 2026-12-08: Week 5 scope change: no reminder emails
+## 2026-12-08: Scope change: no reminder emails
 
 **Decision**
-- Cut reminder emails (Resend + Vercel Cron) and the reminder settings from week 5; moved them to the stretch goals.
-- Why: the dashboard already shows what renews in the next 7 days and which free trials are about to end, and the email setup (a Resend account, extra secrets in Vercel, a daily job using the service-role key) is a lot of extra moving parts for the last week.
+- Cut reminder emails (Resend + Vercel Cron) and the reminder settings from the first version; moved them to the stretch goals.
+- Why: the dashboard already shows what renews in the next 7 days and which free trials are about to end, and the email setup (a Resend account, extra secrets in Vercel, a daily job using the service-role key) is a lot of extra moving parts for the first version.
 - Tradeoff: the app can only warn people when they open it, not someone who forgets to check it.
-- Updated PLAN.md (goals, stack, risks, Week 5 list, definition of done) and CLAUDE.md. The `reminders_sent` table and `reminder_days_before` column stay in the database, unused, for the stretch goal.
+- Updated PLAN.md (goals, stack, risks, shared plans list, definition of done) and CLAUDE.md. The `reminders_sent` table and `reminder_days_before` column stay in the database, unused, for the stretch goal.
 
 **Next**
-- Week 5 list: shared plans and splits, then polish (accessibility, real-phone checks, error handling, 404 page, README with screenshots).
+- Shared plans list: shared plans and splits, then polish (accessibility, real-phone checks, error handling, 404 page, README with screenshots).
 
 ## 2026-12-08: Shared plans
 
@@ -574,7 +572,7 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 **Decisions**
 - Letter badges instead of real logos: logos are other companies' trademarks, and badges work for any service name.
-- Kept the category chart and the free-trial card on Home even though draft C didn't show them, since they're Week 4 features.
+- Kept the category chart and the free-trial card on Home even though draft C didn't show them, since they're dashboard features.
 - The Home button says "Mark paid" rather than the draft's "Paid", so it doesn't read like a status.
 
 ## 2026-12-08: Brand logos
@@ -634,7 +632,7 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 
 ## 2026-12-08: MVP done
 
-- The user checked the live app on their phone and it looks good, which was the last Week 5 task. Every core task in PLAN.md is ticked; what's left are the stretch goals.
+- The user checked the live app on their phone and it looks good, which was the last core task. Every core task in PLAN.md is ticked; what's left are the stretch goals.
 
 ## 2026-12-08: Installable app and automatic checks (stretch)
 
@@ -653,11 +651,3 @@ Week 4 is done: 29 of 37 core tasks (about 78%).
 ## 2026-12-08: Installed on a phone
 
 - The first GitHub Actions run passed, and the user added Sorz to their phone's home screen from the live app: it works. The project is done for now; anything more comes from the stretch goals in PLAN.md.
-
-## 2026-12-16: Demo video
-
-**Done**
-- `demo/` makes the 1–2 minute demo video for the class assignment. `record.mjs` uses Playwright to walk through the live site at phone size (log in, Home with the share/full price switch, Subs, adding a subscription with presets and a seasonal plan, Calendar, Shared with mark paid and undo, the split editor, dark mode, Settings), with a dot showing each tap. It saves the recording and each caption's start time. `build.mjs` uses ffmpeg to put the phone beside the captions on a 1920×1080 frame (captions burned in from the same script), trims the blank page at the start, and checks the length with ffprobe, failing outside 60–120 seconds.
-- Result: `demo/sorz-demo.mp4`, 101.3 seconds, 2.5 MB. Linked from the README and the Artifact 5 card.
-- ffmpeg and ffprobe come from npm packages (`ffmpeg-static`, `ffprobe-static`) in `demo/package.json`, so nothing is installed system-wide and CI is unaffected. Playwright's own recorder encoder downloads on `npm install`.
-- The test account's data is unchanged: the paid mark is undone (also on failure), and forms are never saved.

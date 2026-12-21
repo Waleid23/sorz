@@ -1,6 +1,6 @@
 # Sorz — Project Plan
 
-Artifact 5 moonshot · solo · five weeks (week 1 planning, week 2 setup, weeks 3–5 core work, plus stretch time)
+Personal project · solo
 
 ## The idea
 
@@ -58,10 +58,10 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 - Vercel deploys every push, including preview URLs for branches.
 
 ### Tradeoffs and risks
-- **Supabase free projects pause after about a week of no activity.** It's a one-click restore, but do it before demos. A scheduled ping can keep the project awake.
-- **No reminder emails (scope change in week 5).** The app only shows upcoming charges when it's opened; it can't warn someone who forgets to check it. Emails (Resend + Vercel Cron) are a stretch goal.
+- **Supabase free projects pause after about a week of no activity.** It's a one-click restore from the Supabase dashboard. A scheduled ping can keep the project awake.
+- **No reminder emails (cut from the first version).** The app only shows upcoming charges when it's opened; it can't warn someone who forgets to check it. Emails (Resend + Vercel Cron) are a stretch goal.
 - **Vendor lock-in**: Supabase Auth and RLS are specific to Supabase. The data itself is plain Postgres and easy to export.
-- **Learning curve**: App Router (server vs. client components) and RLS policies are the hardest new concepts. The setup and scaffold work (weeks 2–3) covers both early.
+- **Learning curve**: App Router (server vs. client components) and RLS policies are the hardest new concepts. The setup and scaffold work covers both early.
 - **Alternatives considered:**
   - *Firebase*: easy auth, but its NoSQL database makes shared-plan and owed-money queries awkward.
   - *Neon + Prisma + Auth.js*: more control, more setup, and more pieces to connect.
@@ -77,11 +77,11 @@ People with a lot of subscriptions spread across streaming, gaming, food deliver
 
 **How costs are normalized:** monthly cost = price for monthly plans; price ÷ 12 for yearly plans; for seasonal plans, the season's total price spread across the active months (shown as "in season" and "off season").
 
-## Weekly breakdown
+## Milestones
 
 Each item is meant to be a small, testable piece (roughly one sitting).
 
-### Weeks 2–3: Setup and scaffold
+### Setup and scaffold
 - [x] Create a Next.js + TypeScript + Tailwind app; set up ESLint and Prettier
 - [x] Create the Supabase project; add env vars to `.env.local` and Vercel
 - [x] Deploy "hello world" to Vercel (deploy on day one)
@@ -91,7 +91,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Add seed data (Person 1's and Person 2's subscriptions) for local testing
 - [x] Write a cost-normalization helper (`toMonthly`, `toYearly`) plus unit tests (Vitest), including seasonal cases
 
-### Week 3: Accounts and adding subscriptions
+### Accounts and adding subscriptions
 - [x] Sign up, log in, log out (email + password or magic link)
 - [x] Protect routes with middleware; send logged-out users to login
 - [x] Create a profile row when a user signs up
@@ -104,7 +104,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] Quick-add presets for common services (Netflix, Hulu, Crunchyroll, DashPass, Game Pass, iCloud+, Prime, Twitch...)
 - [x] Form validation (zod) and empty and loading states
 
-### Week 4: Dashboard, calendar, and trials
+### Dashboard, calendar, and trials
 - [x] Dashboard: total per month and per year (normalized)
 - [x] Spending by category (simple bar or donut chart)
 - [x] "Upcoming in the next 7 days" list
@@ -114,7 +114,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] "Convert trial to paid" and "Cancelled before charge" actions
 - [x] Tests for date math (month-end edge cases like Jan 31 → Feb 28, leap years)
 
-### Week 5: Shared plans and polish
+### Shared plans and polish
 - [x] Mark a subscription as shared; add members by name
 - [x] Even split calculated automatically; custom amounts as an option
 - [x] For each member: paid / owes, and a "mark paid" button
@@ -125,7 +125,7 @@ Each item is meant to be a small, testable piece (roughly one sitting).
 - [x] README with screenshots and the live link; final deploy
 
 ### Stretch goals
-- [ ] Reminder emails: settings (how many days before, on/off) and a daily Vercel Cron route that emails upcoming renewals and trial ends with Resend, recorded in `reminders_sent` (moved from week 5)
+- [ ] Reminder emails: settings (how many days before, on/off) and a daily Vercel Cron route that emails upcoming renewals and trial ends with Resend, recorded in `reminders_sent` (cut from the first version)
 - [x] Installable app (PWA): manifest, app icon, opens full screen, works offline, Install tile in Settings
 - [ ] Web push notifications (would need the installed app; could deliver the reminders instead of emails)
 - [x] Automatic checks (GitHub Actions): lint, formatting, type check, unit tests and build on every push

@@ -4,9 +4,9 @@
 
 **A phone-first subscription tracker.** Keep every subscription and free trial in one place, see what you really spend each month and year, know what renews next, and split shared plans with friends without doing the math by hand.
 
-**Live app: [sorz-eight.vercel.app](https://sorz-eight.vercel.app)** · **[Demo video](demo/sorz-demo.mp4)** (101 seconds, made by the scripts in [`demo/`](demo/)). Sign up with an email and password, then confirm your email from the link Supabase sends.
+**Live app: [sorz-eight.vercel.app](https://sorz-eight.vercel.app)**. Sign up with an email and password, then confirm your email from the link Supabase sends.
 
-Built as a five-week solo project (Artifact 5). [PLAN.md](PLAN.md) has the user research, requirements and task list; [LOG.md](LOG.md) is the week-by-week build log.
+A personal project. [PLAN.md](PLAN.md) has the user research, requirements and task list; [LOG.md](LOG.md) is the build log.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home: this month's total, per-year and owed-to-you tiles, and subscriptions renewing soon" width="230">
@@ -96,7 +96,7 @@ scripts/test-rls.mjs  the row-level security test
 
 ## Known limits
 
-- **No reminder emails.** They were cut in week 5 to fit the schedule. Home and the Calendar show what's coming up, but only when you open the app. Emails (Resend + a daily Vercel Cron job) are the first stretch goal in [PLAN.md](PLAN.md).
+- **No reminder emails.** They were left out of the first version. Home and the Calendar show what's coming up, but only when you open the app. Emails (Resend + a daily Vercel Cron job) are the first stretch goal in [PLAN.md](PLAN.md).
 - **Supabase's free tier pauses a project after about a week with no use.** If the live app can't load data, the project needs restoring from the Supabase dashboard.
 - **Some logos are missing.** Hulu, Disney+, Xbox and Amazon aren't in Simple Icons, so they show a letter badge.
 - **Prices are in US dollars** only.
